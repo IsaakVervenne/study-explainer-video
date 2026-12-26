@@ -16,11 +16,11 @@ from pathlib import Path
 from _common import HOME, MIN_PYTHON, PACKAGES, SCRIPTS, VENV, utf8_output, venv_python
 
 
-def modules_in(py: Path) -> set[str]:
-    """Which of the packages this Python can import."""
+def modules_in(py: Path, modules=tuple(PACKAGES)) -> set[str]:
+    """Which of these modules this Python can import."""
     if not py.exists():
         return set()
-    code = f"import importlib.util as u; print(*[m for m in {list(PACKAGES)} if u.find_spec(m)])"
+    code = f"import importlib.util as u; print(*[m for m in {list(modules)} if u.find_spec(m)])"
     return set(subprocess.run([str(py), "-c", code], capture_output=True, text=True, check=False).stdout.split())
 
 
@@ -59,6 +59,11 @@ def install(kokoro: bool, upgrade: bool) -> None:
             sys.exit(f"Could not create a virtual environment.{hint}")
     cmd = [str(venv_python()), "-m", "pip", "install", "--disable-pip-version-check", "-q"]
     cmd += ["--upgrade"] if upgrade else []
+    if kokoro and sys.platform == "linux" and "torch" not in modules_in(venv_python(), ["torch"]):
+        # The PyTorch on PyPI brings several GB of CUDA libraries on Linux; the voice is fast enough without a GPU.
+        print("Installing PyTorch (CPU version) ...", flush=True)
+        if subprocess.run([*cmd, "torch", "--index-url", "https://download.pytorch.org/whl/cpu"], check=False).returncode:
+            sys.exit("pip failed; see the message above.")
     for name in ["requirements.txt"] + (["requirements-kokoro.txt"] if kokoro else []):
         print(f"Installing {name} ...", flush=True)
         if subprocess.run([*cmd, "-r", str(SCRIPTS / name)], check=False).returncode:

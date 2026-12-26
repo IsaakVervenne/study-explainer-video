@@ -331,6 +331,7 @@ async def build(script_path: Path, engine: str | None = None, voice: str | None 
         from library import register
         register(out)
         print(f"library: http://127.0.0.1:{PORT}/open?path={quote(str(out.resolve()))}")
+        print(f'  works while the library runs:  "{sys.executable}" "{SCRIPTS / "library.py"}" --open')
     except Exception as e:  # the video itself is fine without the library
         print(f"(not added to the library: {e})", file=sys.stderr)
     return out
