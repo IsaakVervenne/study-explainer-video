@@ -33,6 +33,11 @@ def test_html_loads_nothing_from_elsewhere(html):
     assert not re.search(r"__[A-Z]+__", html)
 
 
+def test_licences_travel_with_the_video(html):
+    assert html.count("Permission is hereby granted, free of charge") == 2  # rough.js and KaTeX
+    assert "Preet Shihn" in html and "Khan Academy" in html
+
+
 def test_transcript(lesson):
     text = (lesson / "explainer-video" / "explainer_en_transcript.md").read_text(encoding="utf-8")
     assert "## 5. Result · Failed lookups get expensive first" in text
@@ -73,6 +78,9 @@ def test_the_example_has_no_problems():
     ("mark", {"target": "t9"}, "points to 't9', which is not on screen"),
     ("mark", {"rect": [0, 0.9, 1, 1.2]}, "fractions between 0 and 1"),
     ("mark", {"rect": None}, "mark without a rect"),
+    ("mark", {"target": None, "targets": ["t1"]}, "mark without target"),
+    ("quiz", {"q": None}, "quiz without q"),
+    ("note", {"text": ""}, "note without text"),
     ("mark", {"color": "purple"}, "mark has color 'purple'"),
     ("note", {"color": "gray"}, "note has color 'gray'"),
     ("figure", {"clip": [0.5, 0, 0.1, 1]}, "fractions between 0 and 1"),

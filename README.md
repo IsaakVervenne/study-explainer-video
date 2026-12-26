@@ -63,14 +63,14 @@ python skills/explainer-video/scripts/setup_env.py
 python skills/explainer-video/scripts/build.py examples/hash-tables/explainer-video/script_en.json --engine silent --open
 ```
 
-This command replaces the example video by a silent one; `git checkout examples` brings it back. Use `python3` on macOS and Linux.
+This command replaces the example video by a silent one; `git checkout examples` brings it back. Use `python3` on Linux, and `python3.12` on macOS: the `python3` there is often an older one from Apple.
 
 ## Voices and privacy
 
 | Engine | Voice | What leaves your computer | Languages |
 |---|---|---|---|
 | `edge` (default) | The read-aloud voices of Microsoft Edge, through [edge-tts](https://github.com/rany2/edge-tts) (LGPL 3.0) | **Every sentence the voice says goes to Microsoft** | About 75 languages; with buttons in English or Dutch |
-| `kokoro` | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0) | Nothing while speaking. The model is downloaded once | English |
+| `kokoro` | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0) | No text. The model comes from Hugging Face, which it may contact again to check for a newer one | English |
 | `silent` | None; for a quick look at the layout | Nothing | All |
 
 - **Claude reads your source.** Claude Code sends the text and page images of your paper or slides to Anthropic, or to the provider you configured, whichever voice

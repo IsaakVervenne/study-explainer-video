@@ -38,14 +38,18 @@ def missing(*modules: str) -> list[str]:
 
 
 def need(*modules: str) -> None:
-    """Make sure these modules can be imported. If this Python lacks them, run the same command again with the Python of
+    """Make sure this Python is new enough and has these modules. If not, run the same command again with the Python of
     setup_env.py; if that one lacks them too, stop with the command that installs them."""
     lacking = missing(*modules)
-    if not lacking:
+    too_old = sys.version_info < MIN_PYTHON  # for example the python3 that Apple ships
+    if not lacking and not too_old:
         return
     py = venv_python()
     if py.exists() and Path(sys.prefix).resolve() != VENV.resolve():
         sys.exit(subprocess.call([str(py), *sys.argv]))
+    if too_old:
+        sys.exit(f"Python {'.'.join(map(str, MIN_PYTHON))} or newer is needed; this is {sys.version.split()[0]}.\n"
+                 f'Run "{SCRIPTS / "setup_env.py"}" once with a newer Python. After that any Python will do.')
     extra = " --kokoro" if "kokoro" in lacking else ""
     sys.exit(f"Missing Python package(s): {', '.join(PACKAGES.get(m, m) for m in lacking)}.\n"
              f'Install them with:  "{sys.executable}" "{SCRIPTS / "setup_env.py"}"{extra}')

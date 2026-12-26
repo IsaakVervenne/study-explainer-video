@@ -35,7 +35,7 @@ talking about. Pause questions make the viewer think. The result is one HTML fil
 | `references/profile.md` | The viewer profile: what goes in it and where it lives |
 | `references/typing.md` | Optional: a text to type along in the library |
 
-Call the scripts by their full path: `python "${CLAUDE_SKILL_DIR}/scripts/build.py" …` (`python3` on macOS and Linux).
+Call the scripts by their full path: `python "${CLAUDE_SKILL_DIR}/scripts/build.py" …` (`python3` on Linux; on macOS `python3.12` or another version from 3.10 on, because its own `python3` is often older).
 
 ## How to work
 

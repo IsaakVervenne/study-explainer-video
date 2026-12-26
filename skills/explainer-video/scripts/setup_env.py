@@ -8,6 +8,8 @@ Usage:
 
 The other scripts find that venv by themselves, so you can keep calling them with any Python.
 """
+from __future__ import annotations
+
 import argparse
 import shutil
 import subprocess

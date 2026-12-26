@@ -69,7 +69,8 @@ def test_topic_is_the_folder_with_the_project_profile(vid, lesson):
 
 
 def test_light_video_and_its_assets(ask, vid, video):
-    status, body, _ = ask(f"/video/{vid}")
+    status, body, headers = ask(f"/video/{vid}")
+    assert "default-src 'none'" in headers["Content-Security-Policy"]
     assert status == 200 and b"base64" not in body.split(b"const DATA = ")[1].split(b"\n")[0]
     asset = re.search(rb'"/asset/[0-9a-f]{40}\.mp3"', body)[0].decode().strip('"')
     status, whole, headers = ask(asset)
@@ -105,6 +106,19 @@ def test_other_websites_are_refused(ask, vid, video):
 @pytest.mark.parametrize("path", [r"\\server\share\explainer_en.html", "//server/share/explainer_en.html", "/etc/passwd", ""])
 def test_open_takes_only_local_videos(ask, path):
     assert ask("/open?path=" + quote(path))[0] == 404
+
+
+@pytest.mark.parametrize(("path", "ok"), [
+    ("C:\\Users\\me\\explainer_en.html", True), ("d:/lessons/explainer_en.html", True),
+    ("\\\\server\\share", False), ("//server/share", False),
+    ("\\??\\UNC\\server\\share", False), ("\\\\?\\UNC\\server\\share", False), ("explainer_en.html", False),
+])
+def test_windows_paths_need_a_drive(path, ok):
+    assert library.local_path(path, windows=True) is ok
+
+
+def test_too_large_a_message_is_refused(ask, vid):
+    assert ask(f"/api/watched/{vid}", "POST", {"x": "y" * 70_000}, **POST)[0] == 413
 
 
 def test_typing(ask, vid, video):

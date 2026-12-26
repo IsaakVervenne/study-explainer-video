@@ -5,6 +5,8 @@ Usage:
 
 Every page starts with "===== PAGE n =====". For slides one page is one slide, so page n is slide n.
 """
+from __future__ import annotations
+
 import sys
 from pathlib import Path
 

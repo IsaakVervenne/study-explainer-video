@@ -6,6 +6,8 @@ Usage:
 The clip is in fractions of the page, as in the script json; without it you get the whole page.
 Choose the clip with pdf_pages.py.
 """
+from __future__ import annotations
+
 import argparse
 from pathlib import Path
 

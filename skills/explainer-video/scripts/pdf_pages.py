@@ -6,6 +6,8 @@ Usage:
 The grid has a line every 5% (thicker every 10%) with labels 0..100, so you can read a clip as fractions of the page:
 [x0, y0, x1, y1], for example [0.08, 0.10, 0.50, 0.42].
 """
+from __future__ import annotations
+
 import sys
 from pathlib import Path
 

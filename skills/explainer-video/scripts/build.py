@@ -19,6 +19,8 @@ What it does:
 4. writes one HTML file with audio, images, fonts and libraries inside, so watching it needs no network, and the
    transcript next to it.
 """
+from __future__ import annotations
+
 import argparse
 import asyncio
 import base64
@@ -40,7 +42,8 @@ EDGE_PARALLEL = 2
 EDGE_RETRY_AFTER = (2, 6, 15)  # seconds
 WORDS_PER_SECOND = 2.5  # 150 words per minute, for the silent engine
 COLORS = {"note": {"yellow", "red", "blue", "green"}, "mark": {"yellow", "red", "blue", "green"}, "flow": {"blue", "red", "green", "gray"}}
-ELEMENTS = {"title", "text", "bullet", "note", "flow", "figure", "mark", "code", "quiz", "reveal", "dim", "undim"}
+ELEMENTS = {"title": ["text"], "text": ["text"], "bullet": ["text"], "note": ["text"], "flow": ["boxes"], "figure": [], "mark": ["target"],
+            "code": ["text"], "quiz": ["q", "a"], "reveal": ["target"], "dim": [], "undim": []}  # with the fields they cannot do without
 
 
 def key(*parts: str) -> str:
@@ -149,6 +152,9 @@ def problems(script: dict) -> list[str]:
                 if kind not in ELEMENTS:
                     out.append(f"{at}: unknown element type {kind!r}")
                     continue
+                if lacks := [f for f in ELEMENTS[kind] if not el.get(f)]:
+                    out.append(f"{at}: {kind} without {' and '.join(lacks)}")
+                    continue
                 if kind == "figure" and not (el.get("pdf") or script.get("pdf")):
                     out.append(f"{at}: figure without a pdf")
                 for color in [el.get("color")] if kind in ("note", "mark") else [b.get("color") for b in el.get("boxes", [])]:
@@ -163,7 +169,9 @@ def problems(script: dict) -> list[str]:
                     out.append(f"{at}: mark without a rect")
                 if box is not None and not (len(box) == 4 and 0 <= box[0] < box[2] <= 1 and 0 <= box[1] < box[3] <= 1):
                     out.append(f"{at}: {kind} needs [x0, y0, x1, y1] as fractions between 0 and 1, got {box}")
-                targets = el.get("targets") or [el.get("target")] if kind in ("mark", "reveal", "dim", "undim") else []
+                targets = [el["target"]] if kind in ("mark", "reveal") else []
+                if kind in ("dim", "undim"):
+                    targets = el.get("targets") or [el.get("target")]
                 for t in targets:
                     if t not in shown:
                         out.append(f"{at}: {kind} points to {t!r}, which is not on screen")
@@ -256,14 +264,19 @@ def vendor(math: bool) -> str:
             for subset, chars in (("latin", latin), ("latin-ext", latin_ext)):
                 font = data_uri(v / "fonts" / f"{name}-{subset}-{w}-normal.woff2", "font/woff2")
                 css.append(f'@font-face{{font-family:"{family}";font-weight:{w};src:url({font}) format("woff2");unicode-range:{chars}}}')
-    js = ["/* rough.js: (c) Preet Shihn, MIT */\n" + (v / "rough.js").read_text(encoding="utf-8")]
+
+    def licence(path: Path) -> str:  # MIT asks for the whole notice in every copy
+        return f"/*\n{path.read_text(encoding='utf-8').strip()}\n*/\n"
+
+    js = ["/* rough.js */\n" + licence(v / "rough.LICENSE.txt") + (v / "rough.js").read_text(encoding="utf-8")]
     if math:
         k = (v / "katex" / "katex.min.css").read_text(encoding="utf-8")
         k = re.sub(r",url\(fonts/[^)]+\.(?:woff|ttf)\) format\(\"\w+\"\)", "", k)  # woff2 is enough
-        css.append("/* KaTeX: (c) Khan Academy and contributors, MIT */\n" + re.sub(
+        css.append("/* KaTeX: (c) Khan Academy and contributors, MIT, see the notice at its script */\n" + re.sub(
             r"url\((fonts/[^)]+\.woff2)\)", lambda m: f"url({data_uri(v / 'katex' / m[1], 'font/woff2')})", k))
-        js += ["/* KaTeX: (c) Khan Academy and contributors, MIT */\n" + (v / "katex" / f).read_text(encoding="utf-8")
-               for f in ("katex.min.js", "auto-render.min.js")]
+        js += ["/* KaTeX and its auto-render extension */\n" + licence(v / "katex" / "LICENSE.txt")
+               + (v / "katex" / "katex.min.js").read_text(encoding="utf-8"),
+               (v / "katex" / "auto-render.min.js").read_text(encoding="utf-8")]
     return "<style>\n" + "\n".join(css) + "\n</style>\n" + "\n".join(f"<script>{x}</script>" for x in js)
 
 

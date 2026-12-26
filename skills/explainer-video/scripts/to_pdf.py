@@ -6,6 +6,8 @@ Usage:
 Tries LibreOffice first and then, on Windows, PowerPoint itself. If neither is installed: open the slides and use
 "Save as > PDF".
 """
+from __future__ import annotations
+
 import os
 import shutil
 import subprocess
@@ -13,7 +15,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from _common import utf8_output
+from _common import need, utf8_output
 
 SOFFICE = (r"C:\Program Files\LibreOffice\program\soffice.exe", "/Applications/LibreOffice.app/Contents/MacOS/soffice")
 
@@ -59,6 +61,7 @@ def via_powerpoint(src: Path, out: Path) -> bool:
 
 
 def main() -> None:
+    need()
     utf8_output()
     if len(sys.argv) not in (2, 3):
         sys.exit(__doc__)

@@ -40,7 +40,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from _common import ASSETS, HOME, PORT, PROJECT_PROFILE, VIDEO_DIR, VIDEO_PREFIX, utf8_output
+from _common import ASSETS, HOME, PORT, PROJECT_PROFILE, VIDEO_DIR, VIDEO_PREFIX, need, utf8_output
 
 DB = HOME / "library.sqlite"
 # Light versions of the videos: pages/<key>.html without base64, assets/<sha1>.<ext> named after their content.
@@ -86,6 +86,14 @@ def canon(path: str | Path) -> str:
     """One spelling per file. Windows ignores case, so "Documents" and "documents" are the same path; realpath gives the
     spelling on disk (otherwise a video would be listed twice)."""
     return os.path.realpath(path)
+
+
+def local_path(path: str, windows: bool = sys.platform == "win32") -> bool:
+    """Whether /open may look at this path. A network path would make Windows log in to that server, and there are several ways
+    to write one (\\\\server, \\\\?\\UNC, \\??\\UNC), so there only a drive letter will do."""
+    if windows:
+        return bool(re.match(r"[A-Za-z]:[\\/]", path))
+    return path.startswith("/") and not path.startswith("//")
 
 
 def register(path: str | Path) -> None:
@@ -559,6 +567,11 @@ INJECT = """<script>/* library */
 </script>"""
 
 
+# The policy of the player, also for a video that does not bring it itself.
+VIDEO_POLICY = ("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; "
+                "media-src 'self' data:; font-src data:; connect-src 'self'; form-action 'none'; frame-ancestors 'self'")
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "explainer-video-library"
 
@@ -652,7 +665,7 @@ class Handler(BaseHTTPRequestHandler):
             elif parts == ["open"]:
                 # /open?path=<path to explainer_*.html>: register it if needed and show it
                 raw = (qs.get("path") or [""])[0]
-                if raw.replace("/", "\\").startswith("\\\\"):  # a network path would make Windows log in to that server
+                if not local_path(raw):
                     return self.not_found()
                 p = canon(raw)
                 if not (is_video(os.path.basename(p)) and os.path.isfile(p)):
@@ -669,6 +682,12 @@ class Handler(BaseHTTPRequestHandler):
             con.close()
 
     def do_POST(self):
+        # Read the body before any answer: closing with unread data makes Windows reset the connection.
+        length = self.headers.get("Content-Length") or "0"
+        if not length.isdigit() or int(length) > 65536:
+            self.close_connection = True
+            return self.send(b"too large", "text/plain; charset=utf-8", 413)
+        body = self.rfile.read(int(length)) or b"{}"
         if self.refused():
             return
         # A header of our own forces a CORS preflight, so another website cannot start these actions.
@@ -680,8 +699,7 @@ class Handler(BaseHTTPRequestHandler):
             if parts == ["api", "rescan"]:
                 self.json(scan(con, force=True))
             elif parts[:2] == ["api", "watched"] and len(parts) == 3 and parts[2].isdigit():
-                n = int(self.headers.get("Content-Length") or 0)
-                on = bool(json.loads(self.rfile.read(n) or b"{}").get("watched"))
+                on = bool(json.loads(body).get("watched"))
                 with con:
                     cur = con.execute("UPDATE videos SET watched = ? WHERE id = ?", (time.time() if on else None, int(parts[2])))
                 if not cur.rowcount:
@@ -691,8 +709,7 @@ class Handler(BaseHTTPRequestHandler):
                 r = self.row(con, parts[2], "path")
                 if not r:
                     return self.not_found()
-                n = int(self.headers.get("Content-Length") or 0)
-                secs = max(0.0, min(float(json.loads(self.rfile.read(n) or b"{}").get("secs") or 0), 120.0))
+                secs = max(0.0, min(float(json.loads(body).get("secs") or 0), 120.0))
                 now = time.time()
                 if secs:
                     with con:
@@ -705,8 +722,7 @@ class Handler(BaseHTTPRequestHandler):
                 t = typing_text(r[0]) if r else None
                 if not t:
                     return self.not_found()
-                n = int(self.headers.get("Content-Length") or 0)
-                d = json.loads(self.rfile.read(n) or b"{}")
+                d = json.loads(body)
                 now = time.time()
                 with con:
                     con.execute("""INSERT INTO typing_log (text, block, session, at, secs, chars, keys, errors, wrong)
@@ -749,7 +765,7 @@ class Handler(BaseHTTPRequestHandler):
         i = html.rfind(b"</body>")
         if i >= 0:
             html = html[:i] + INJECT.encode("utf-8") + html[i:]
-        self.send(html, headers={"Last-Modified": last_mod, "Cache-Control": "no-cache"})
+        self.send(html, headers={"Last-Modified": last_mod, "Cache-Control": "no-cache", "Content-Security-Policy": VIDEO_POLICY})
 
     def serve_asset(self, f: Path):
         if not f.is_file():
@@ -794,7 +810,7 @@ def autostart(on: bool, port: int) -> None:
     exe = Path(sys.executable)
     pyw = exe.with_name("pythonw.exe") if exe.with_name("pythonw.exe").exists() else exe
     cmd = f'""{pyw}"" ""{Path(__file__).resolve()}"" --port {port}'
-    vbs.write_text(f'CreateObject("WScript.Shell").Run "{cmd}", 0, False\n', encoding="utf-8")
+    vbs.write_text(f'CreateObject("WScript.Shell").Run "{cmd}", 0, False\n', encoding="utf-16")  # the only Unicode that Windows Script Host reads
     print(f"written: {vbs}\nThe library now starts when you log on (http://127.0.0.1:{port}). Run this again after an update "
           "of the plugin: every version has its own folder.")
 
@@ -1480,6 +1496,7 @@ class Server(ThreadingHTTPServer):
 
 
 def main() -> None:
+    need()
     utf8_output()
     ap = argparse.ArgumentParser(description="Local library of explainer videos")
     ap.add_argument("--root", action="append", default=[], help="folder to search (remembered; may be repeated)")

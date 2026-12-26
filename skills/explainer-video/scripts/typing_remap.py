@@ -11,6 +11,8 @@ sessions themselves (speed, time) do not change.
 Without --old it takes the version from git (HEAD by default), so: edit the text, run this, and only then commit.
 Without --apply it only shows what it would do. With --apply it makes a backup of the database first.
 """
+from __future__ import annotations
+
 import argparse
 import os
 import sqlite3
@@ -22,7 +24,7 @@ from contextlib import closing
 from pathlib import Path
 
 import library  # its typing_blocks and DB, so the hashes are exactly the same
-from _common import utf8_output
+from _common import need, utf8_output
 
 
 def blocks_of(raw: str) -> list[dict]:
@@ -52,6 +54,7 @@ def old_version(txt: Path, old: Path | None, ref: str) -> str:
 
 
 def main() -> None:
+    need()
     utf8_output()
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("text", type=Path, help="the edited typing text (.txt)")

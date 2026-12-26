@@ -8,6 +8,8 @@ step just before every `clear`, because that picture is gone by the last step. 1
 at a time with its own temporary profile; what is left of it is stopped after every screenshot, because a headless browser
 does not always close by itself on Windows. Exit code 1 if a screenshot is missing.
 """
+from __future__ import annotations
+
 import json
 import os
 import shutil
@@ -16,7 +18,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from _common import VIDEO_PREFIX, parse_ranges, utf8_output
+from _common import VIDEO_PREFIX, need, parse_ranges, utf8_output
 
 CANDIDATES = [
     r"C:\Program Files\Google\Chrome\Application\chrome.exe",
@@ -70,6 +72,7 @@ def steps(scenes: list[dict], chapters: list[int]) -> list[tuple[str, str]]:
 
 
 def main() -> int:
+    need()
     utf8_output()
     if len(sys.argv) < 3:
         sys.exit(__doc__)
