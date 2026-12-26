@@ -89,7 +89,7 @@ def canon(path: str | Path) -> str:
 
 
 def local_path(path: str, windows: bool = sys.platform == "win32") -> bool:
-    """Whether /open may look at this path. A network path would make Windows log in to that server, and there are several ways
+    """Whether /open may look up this path on disk. A network path would make Windows log in to that server, and there are several ways
     to write one (\\\\server, \\\\?\\UNC, \\??\\UNC), so there only a drive letter will do."""
     if windows:
         return bool(re.match(r"[A-Za-z]:[\\/]", path))
@@ -102,6 +102,15 @@ def register(path: str | Path) -> None:
     with con:
         con.execute("INSERT OR IGNORE INTO registered VALUES (?)", (canon(path),))
     con.close()
+
+
+def find_video(con, path: str) -> int | None:
+    """The number of a video that the library already has, for a path from outside. The spelling that build.py prints is
+    compared as it is, so that also works for a video on a network drive; another spelling is looked up on disk first."""
+    def number(p: str) -> int | None:
+        r = con.execute("SELECT id FROM videos WHERE path = ?", (p,)).fetchone()
+        return r[0] if r else None
+    return number(path) or (number(canon(path)) if local_path(path) else None)
 
 
 def get_roots(con) -> list[str]:
@@ -572,6 +581,16 @@ VIDEO_POLICY = ("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsa
                 "media-src 'self' data:; font-src data:; connect-src 'self'; form-action 'none'; frame-ancestors 'self'")
 
 
+NOT_IN_LIBRARY = f"""This video is not in your library.
+
+build.py adds every video that it builds. To add other videos, put them in a folder named "{VIDEO_DIR}" and run
+
+    python library.py --root <the folder above it>
+
+Then open the link again. Only add videos that you trust: a video can read the data of your library.
+"""
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "study-explainer-video-library"
 
@@ -602,8 +621,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def refused(self) -> bool:
         """Other websites must not reach the library. The Host check stops DNS rebinding (a site that points its own name at
-        127.0.0.1). Sec-Fetch-Site stops a page elsewhere from calling /open with a path of its choice. A link that you click
-        yourself, such as the one of build.py in a chat in the browser, is fine."""
+        127.0.0.1). Sec-Fetch-Site stops requests that a page elsewhere makes by itself. A link that you click there does work,
+        because the link of build.py is often in a chat in the browser. So a GET must never add or change anything that a
+        website could choose."""
         h = self.headers
         clicked = (self.command, h.get("Sec-Fetch-Mode"), h.get("Sec-Fetch-Dest"), h.get("Sec-Fetch-User")) == \
             ("GET", "navigate", "document", "?1")
@@ -667,17 +687,13 @@ class Handler(BaseHTTPRequestHandler):
             elif parts == ["api", "search"]:
                 self.json(search(con, (qs.get("q") or [""])[0]))
             elif parts == ["open"]:
-                # /open?path=<path to explainer_*.html>: register it if needed and show it
-                raw = (qs.get("path") or [""])[0]
-                if not local_path(raw):
-                    return self.not_found()
-                p = canon(raw)
-                if not (is_video(os.path.basename(p)) and os.path.isfile(p)):
-                    return self.not_found()
-                register(p)
-                scan(con, force=True)
-                r = con.execute("SELECT id FROM videos WHERE path = ?", (p,)).fetchone()
-                self.redirect(f"/watch/{r[0]}" if r else "/")
+                # /open?path=<path to explainer_*.html>: show a video that the library has. It never adds one: a video runs
+                # on this origin, and the path can come from a link on any website.
+                scan(con, force=True)  # build.py may have registered it a moment ago
+                vid = find_video(con, (qs.get("path") or [""])[0])
+                if vid is None:
+                    return self.send(NOT_IN_LIBRARY.encode("utf-8"), "text/plain; charset=utf-8", 404)
+                self.redirect(f"/watch/{vid}")
             else:
                 self.not_found()
         except (BrokenPipeError, ConnectionResetError):

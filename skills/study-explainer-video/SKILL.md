@@ -121,7 +121,8 @@ the json. For formulas use `"math": true` and `$…$` in on-screen text. In `say
   `.gitignore`: videos are large and can be rebuilt. The json and the transcript are worth keeping. Commit only when asked.
 - If the source has a notes file next to it, offer to add one line with links to the video and the transcript.
 - **Library:** `build.py` prints a link, `http://127.0.0.1:8787/open?path=…`. It works while the library runs: the user starts it with
-  `python "${CLAUDE_SKILL_DIR}/scripts/library.py" --open`. The topic is the folder with the nearest project profile; if that does not fit, set
+  `python "${CLAUDE_SKILL_DIR}/scripts/library.py" --open`. The link only shows videos that the library has: `build.py` adds each one it builds, and
+  `library.py --root <folder>` adds a folder. The topic is the folder with the nearest project profile; if that does not fit, set
   `"topic"` in the json.
 - Report: the path of the video, its length, the number of chapters and pause questions, what you could not check, and for triage the verdict.
 
