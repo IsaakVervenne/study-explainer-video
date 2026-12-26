@@ -1,13 +1,18 @@
 import http.client
 import json
 import re
+import shutil
+import sqlite3
+import sys
 import threading
 from urllib.parse import quote
 
 import library
 import pytest
+from conftest import run
 
 POST = {"X-Explainer-Video": "1"}
+CLICK = {"Sec_Fetch_Site": "cross-site", "Sec_Fetch_Mode": "navigate", "Sec_Fetch_Dest": "document", "Sec_Fetch_User": "?1"}
 
 
 @pytest.fixture(scope="module")
@@ -113,6 +118,76 @@ def test_a_link_on_another_website_works_only_when_clicked(ask, video):
     assert ask(path, Sec_Fetch_User="?1", Host="evil.example", **page)[0] == 403
 
 
+def test_open_never_adds_a_file(ask, vid, video, tmp_path):
+    """A website can make the browser download a file and show a link to it. A click must not put it in the library."""
+    stranger = tmp_path / "explainer_x.html"
+    stranger.write_bytes(video.read_bytes())
+
+    def known():
+        con = library.connect()
+        rows = {t: {p for (p,) in con.execute(f"SELECT path FROM {t}")} for t in ("registered", "videos")}
+        con.close()
+        return rows
+
+    before = known()
+    for headers in ({}, CLICK):
+        status, body, _ = ask("/open?path=" + quote(str(stranger)), **headers)
+        assert status == 404 and b"not in your library" in body and b"--root" in body
+    assert ask("/")[0] == 200 and known() == before
+
+
+def test_the_link_of_build_works_while_the_library_runs(ask, lesson, tmp_path):
+    assert ask("/")[0] == 200  # it has just looked for videos, so this one is new to it
+    folder = tmp_path / "Leçon 5" / "explainer-video"
+    folder.mkdir(parents=True)
+    shutil.copy(lesson / "source.pdf", folder.parent)
+    shutil.copy(lesson / "explainer-video" / "script_en.json", folder)
+    r = run("build.py", folder / "script_en.json", "--engine", "silent")
+    link = re.search(r"http://127\.0\.0\.1:\d+(/open\?path=\S+)", r.stdout)
+    assert link, r.stderr
+    status, _, headers = ask(link[1], **CLICK)
+    assert status == 302 and ask(headers["Location"])[0] == 200
+
+
+def test_open_shows_a_video_from_a_folder_that_is_searched(ask, vid, video, tmp_path):
+    found = tmp_path / "course" / "explainer-video" / "explainer_en.html"
+    found.parent.mkdir(parents=True)
+    found.write_bytes(video.read_bytes())
+    path = "/open?path=" + quote(str(found))
+    assert ask(path)[0] == 404
+    con = library.connect()
+    library.set_roots(con, [library.canon(tmp_path / "course")])
+    try:
+        assert ask(path)[0] == 302
+    finally:
+        library.set_roots(con, [])
+        con.close()
+
+
+def test_open_knows_other_spellings_of_a_path(ask, vid, video, tmp_path):
+    spellings = [video.parent / ".." / video.parent.name / video.name]
+    if sys.platform == "win32":
+        spellings += [str(video).swapcase(), video.as_posix()]
+    else:
+        (tmp_path / "link").symlink_to(video.parent)
+        spellings.append(tmp_path / "link" / video.name)
+    for path in spellings:
+        status, _, headers = ask("/open?path=" + quote(str(path)))
+        assert (status, headers.get("Location")) == (302, f"/watch/{vid}"), path
+
+
+def test_a_network_path_is_only_compared(monkeypatch):
+    """build.py prints a network path for a video on a mapped drive. Looking up any other network path contacts that server."""
+    share = r"\\nas\share\explainer_en.html"
+    con = sqlite3.connect(":memory:")
+    con.executescript(library.SCHEMA)
+    con.execute("INSERT INTO videos (path) VALUES (?)", (share,))
+    monkeypatch.setattr(library, "canon", lambda path: pytest.fail(f"looked at {path}"))
+    assert library.find_video(con, share) is not None
+    assert library.find_video(con, r"\\evil\share\explainer_en.html") is None
+    con.close()
+
+
 @pytest.mark.parametrize("path", [r"\\server\share\explainer_en.html", "//server/share/explainer_en.html", "/etc/passwd", ""])
 def test_open_takes_only_local_videos(ask, path):
     assert ask("/open?path=" + quote(path))[0] == 404
@@ -147,7 +222,6 @@ def test_typing(ask, vid, video):
 
 
 def test_typing_progress_survives_an_edit(ask, vid, video, tmp_path):
-    from conftest import run
     text = library.typing_text(library.canon(video))
     old = tmp_path / "old.txt"
     old.write_text(text.read_text(encoding="utf-8"), encoding="utf-8")

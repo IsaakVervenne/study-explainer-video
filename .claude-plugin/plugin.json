@@ -1,7 +1,7 @@
 {
   "name": "study-explainer-video",
   "description": "Turns a paper or lecture slides into a narrated explainer video: one HTML file with a voice, cut-outs of the source with highlights, subtitles and pause questions.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "author": { "name": "Isaak Vervenne", "url": "https://github.com/IsaakVervenne" },
   "homepage": "https://github.com/IsaakVervenne/study-explainer-video",
   "repository": "https://github.com/IsaakVervenne/study-explainer-video",
