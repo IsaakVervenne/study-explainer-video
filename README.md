@@ -16,7 +16,7 @@ A video is one HTML file that opens in any browser:
 You choose the length: a short video that ends with a verdict (read, read partly or skip), or a full explanation of 12 to 18 minutes. For lectures, the skill can
 also write a summary first.
 
-**Example:** [`examples/hash-tables`](examples/hash-tables) holds a two-page document, the script Claude writes for it and the finished video. GitHub shows
+**Example:** [`examples/hash-tables`](examples/hash-tables) holds a two-page document, the script Claude wrote for it and the finished video. GitHub shows
 HTML files as code, so download [`explainer_en.html`](examples/hash-tables/explainer-video/explainer_en.html) and open it in a browser. The
 [transcript](examples/hash-tables/explainer-video/explainer_en_transcript.md) can be read here.
 
@@ -76,9 +76,10 @@ This command replaces the example video by a silent one; `git checkout examples`
 - **Claude reads your source.** Claude Code sends the text and page images of your paper or slides to Anthropic, or to the provider you configured, whichever voice
   you choose.
 - **edge-tts is not a Microsoft product.** It uses the service behind the read-aloud button of Edge, without a key. I found no Microsoft terms that clearly
-  allow or forbid this use, or that say whether you may publish the audio. The service can also change or stop. It slows down after a few requests, so the voice of a long video can take several minutes; the
-  script tries again by itself and keeps what is finished. For a video that you want to publish, use
-  `kokoro` or a voice of which you know the terms. The example video uses `kokoro` for this reason.
+  allow or forbid this use, or that say whether you may publish the audio. For a video that you want to publish, use `kokoro` or a voice of which you know the
+  terms. The example video uses `kokoro` for this reason.
+- **The Edge service can change or stop.** It also slows down after a few requests, so the voice of a long video can take several minutes. The script tries again
+  by itself and keeps what is finished.
 - **Kokoro** needs Python 3.10 to 3.12 and about 2 GB of disk space, mostly for PyTorch. Ask Claude to "set up the local voice", or run `setup_env.py --kokoro`.
 - **Watching sends nothing.** Audio, images and fonts are inside the HTML file, and the file blocks requests to other servers.
 
