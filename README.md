@@ -126,10 +126,10 @@ The library can also show a text to type along with a lecture, with your speed a
 
 Version 0.1.0 was tested in December 2026:
 
-- **Linux** (Debian 13, Python 3.10, 3.12 and 3.14): installation, all three engines, conversion of slides with LibreOffice, the player and the library in
-  Chrome. A fresh Claude Code session with only this plugin made a video of a small slide deck.
-- **Windows 11** (Python 3.12), on an earlier version: setup, reading a pdf, building without a voice, and screenshots in Chrome.
-- **Not tested:** macOS, the voices and the library on Windows, conversion with PowerPoint, and `--autostart`.
+- **Linux, Windows and macOS**, automatically on GitHub: the setup script, a build without a voice, a screenshot of the player and the pages of the library.
+- **Linux by hand** (Debian 13): the plugin, the Edge and Kokoro voices, conversion of slides with LibreOffice, and the player and the library in Chrome. A fresh
+  Claude Code session with only this plugin made a video of a small slide deck.
+- **Not tested:** the voices on Windows and macOS, conversion with PowerPoint, and `--autostart`.
 
 ## Alternatives
 
