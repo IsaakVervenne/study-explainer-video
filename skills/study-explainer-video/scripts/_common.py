@@ -1,6 +1,6 @@
 """Shared by the scripts of this skill: where data lives, a clear message when a dependency is missing, pdf rendering.
 
-Everything the skill keeps outside your own folders sits in one place, ~/.explainer-video (or $EXPLAINER_VIDEO_HOME):
+Everything the skill keeps outside your own folders sits in one place, ~/.study-explainer-video (or $STUDY_EXPLAINER_VIDEO_HOME):
     profile.md        who the viewer is (written on first use)
     venv/             the Python packages, installed by setup_env.py
     library.sqlite    the video library
@@ -14,11 +14,11 @@ import subprocess
 import sys
 from pathlib import Path
 
-HOME = Path(os.environ.get("EXPLAINER_VIDEO_HOME") or Path.home() / ".explainer-video")
+HOME = Path(os.environ.get("STUDY_EXPLAINER_VIDEO_HOME") or Path.home() / ".study-explainer-video")
 VENV = HOME / "venv"
 SCRIPTS = Path(__file__).resolve().parent
 ASSETS = SCRIPTS.parent / "assets"
-PORT = int(os.environ.get("EXPLAINER_VIDEO_PORT") or 8787)
+PORT = int(os.environ.get("STUDY_EXPLAINER_VIDEO_PORT") or 8787)
 
 VIDEO_DIR = "explainer-video"  # folder next to the source
 VIDEO_PREFIX = "explainer_"  # explainer_<lang>.html or explainer_<label>_<lang>.html

@@ -10,7 +10,7 @@ What it does:
 1. looks for explainer-video/explainer_*.html in the given folders, plus every video that build.py registered (so videos
    outside those folders show up too);
 2. reads the DATA inside each video (title, chapters, duration, pause questions, first marked figure as thumbnail) and
-   keeps it in ~/.explainer-video/library.sqlite; only changed files are read again;
+   keeps it in ~/.study-explainer-video/library.sqlite; only changed files are read again;
 3. takes as topic the folder with the nearest explainer-video-profile.md, for example a course or a project; a "topic" in
    the script json goes first;
 4. serves http://127.0.0.1:8787: an overview with filters per topic and folder, search in titles and in what is said
@@ -573,7 +573,7 @@ VIDEO_POLICY = ("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsa
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "explainer-video-library"
+    server_version = "study-explainer-video-library"
 
     def log_message(self, fmt, *args):  # quiet
         pass
@@ -802,7 +802,7 @@ def autostart(on: bool, port: int) -> None:
         sys.exit("--autostart only works on Windows. Elsewhere, add this command to your login items:\n"
                  f'  "{sys.executable}" "{Path(__file__).resolve()}" --port {port}')
     startup = Path(os.environ["APPDATA"]) / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "Startup"
-    vbs = startup / "explainer-video-library.vbs"
+    vbs = startup / "study-explainer-video-library.vbs"
     if not on:
         vbs.unlink(missing_ok=True)
         print(f"removed: {vbs}")
@@ -1171,7 +1171,7 @@ async function render() {
     $("#sort").style.display = "";
     $("#grid").className = "grid";
     $("#grid").innerHTML = list.length ? list.sort(sorters[state.sort] || sorters.new).map(v => card(v)).join("")
-      : `<div class="empty">No videos yet. Start the library with <code>--root &lt;folder&gt;</code>, or build one with the explainer-video skill.</div>`;
+      : `<div class="empty">No videos yet. Start the library with <code>--root &lt;folder&gt;</code>, or build one with the study-explainer-video skill.</div>`;
     return;
   }
   // search: first title/topic/folder, then what is said (FTS5 on the server)

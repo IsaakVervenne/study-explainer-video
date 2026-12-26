@@ -1,6 +1,6 @@
 # How full can a hash table get?
 
-Example of the explainer-video skill, made from its own two-page test document · 3 min
+Example of the study-explainer-video skill, made from its own two-page test document · 3 min
 
 ## 1. How full can a hash table get?
 

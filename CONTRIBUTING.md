@@ -1,6 +1,6 @@
 # Contributing
 
-Bug reports and ideas are welcome as [issues](https://github.com/IsaakVervenne/explainer-video/issues). I do not take pull requests for now: this is a
+Bug reports and ideas are welcome as [issues](https://github.com/IsaakVervenne/study-explainer-video/issues). I do not take pull requests for now: this is a
 personal project next to my studies, and reviewing code takes time that I do not have. A clear issue helps the most, and you are free to fork.
 
 **For a bug**, include the command, the full message, your system, and the output of `setup_env.py --check`. Attach a paper or slides only if you may

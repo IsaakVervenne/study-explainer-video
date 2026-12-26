@@ -1,4 +1,4 @@
-# Installed by setup_env.py into ~/.explainer-video/venv
+# Installed by setup_env.py into ~/.study-explainer-video/venv
 edge-tts>=7.2,<8
 pypdfium2>=5.0,<6
 pillow>=11.0,<14

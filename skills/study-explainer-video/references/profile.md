@@ -5,7 +5,7 @@ skill can be shared and updated without anyone's personal context.
 
 | Layer | File | Content | Applies |
 |---|---|---|---|
-| Base | `~/.explainer-video/profile.md` | Person, general knowledge, language, voice, summary style | Everywhere |
+| Base | `~/.study-explainer-video/profile.md` | Person, general knowledge, language, voice, summary style | Everywhere |
 | Project | `explainer-video-profile.md` in the working folder or the nearest folder above it | Goal, context to connect to, extra knowledge, where files go | That folder and everything below it |
 
 The project profile adds to the base profile and wins when they differ. Use only the nearest project profile: one in `courses/control/`

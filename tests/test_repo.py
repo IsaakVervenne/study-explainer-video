@@ -33,4 +33,4 @@ def test_every_script_is_in_the_skill():
 def test_plugin_and_marketplace_agree():
     plugin = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
     (entry,) = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))["plugins"]
-    assert entry["name"] == plugin["name"] == "explainer-video" and "version" not in entry
+    assert entry["name"] == plugin["name"] == "study-explainer-video" and "version" not in entry

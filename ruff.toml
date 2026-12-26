@@ -6,5 +6,5 @@ select = ["E", "F", "W", "I", "B", "UP", "PLW1510"]
 
 [lint.per-file-ignores]
 # html, css and javascript in strings
-"skills/explainer-video/scripts/library.py" = ["E501"]
+"skills/study-explainer-video/scripts/library.py" = ["E501"]
 "examples/hash-tables/make_source.py" = ["E501"]

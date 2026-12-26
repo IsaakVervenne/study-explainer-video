@@ -1,7 +1,7 @@
 # Security
 
 Please report a vulnerability through **Security → Report a vulnerability** on GitHub
-([direct link](https://github.com/IsaakVervenne/explainer-video/security/advisories/new)), and not in a public issue. I look at reports next to my
+([direct link](https://github.com/IsaakVervenne/study-explainer-video/security/advisories/new)), and not in a public issue. I look at reports next to my
 studies, so an answer can take a week or two. Only the latest version gets fixes.
 
 ## What to know about the design

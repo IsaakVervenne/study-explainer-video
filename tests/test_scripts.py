@@ -43,14 +43,14 @@ def test_missing_package_names_the_command(tmp_path):
     """-S -I: a Python without site-packages stands in for one where nothing is installed."""
     code = f"import sys; sys.path.insert(0, {str(SCRIPTS)!r}); sys.argv = ['x']; from _common import need; need('edge_tts', 'kokoro')"
     r = subprocess.run([sys.executable, "-S", "-c", code], capture_output=True, text=True, check=False,
-                       env={**os.environ, "EXPLAINER_VIDEO_HOME": str(tmp_path)})
+                       env={**os.environ, "STUDY_EXPLAINER_VIDEO_HOME": str(tmp_path)})
     assert r.returncode == 1 and "Missing Python package(s): edge-tts, kokoro." in r.stderr and 'setup_env.py" --kokoro' in r.stderr
 
 
 def test_setup_check_is_honest(tmp_path):
     """Nothing is installed in this data folder, so the answer depends only on the calling Python."""
     r = subprocess.run([sys.executable, "-S", str(SCRIPTS / "setup_env.py"), "--check"], capture_output=True, text=True, check=False,
-                       env={**os.environ, "EXPLAINER_VIDEO_HOME": str(tmp_path)}, encoding="utf-8")
+                       env={**os.environ, "STUDY_EXPLAINER_VIDEO_HOME": str(tmp_path)}, encoding="utf-8")
     assert "Data folder: " + str(tmp_path) in r.stdout
     assert ("Not ready" in r.stdout) == bool(r.returncode) == ("MISSING" in r.stdout)
 

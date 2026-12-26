@@ -1,5 +1,5 @@
 ---
-name: explainer-video
+name: study-explainer-video
 description: Turns a paper (pdf) or lecture slides (pptx or pdf) into an explainer video - one HTML player with a voice, sketches, real cut-outs of the source with highlights, subtitles and pause questions, plus a transcript. Can write a summary of a lecture first. Use for "make an explainer video of this paper", "turn this lecture into a video", "is this paper worth reading, make a short video", or when someone wants to watch, revise or triage pdfs and slides instead of reading them.
 license: MIT
 compatibility: Needs Python 3.10+. Optional - LibreOffice or PowerPoint for .pptx, Chrome, Edge or Chromium for layout screenshots.
@@ -42,14 +42,14 @@ Call the scripts by their full path: `python "${CLAUDE_SKILL_DIR}/scripts/build.
 ### 0. Setup, once
 
 Run `python "${CLAUDE_SKILL_DIR}/scripts/setup_env.py" --check`. If something required is missing, tell the user in one line that the
-packages go into `~/.explainer-video/venv` (or `$EXPLAINER_VIDEO_HOME/venv`, if that is set) and nothing else on the system changes, and run it without `--check`. A script that misses a
+packages go into `~/.study-explainer-video/venv` (or `$STUDY_EXPLAINER_VIDEO_HOME/venv`, if that is set) and nothing else on the system changes, and run it without `--check`. A script that misses a
 package stops with the command that installs it.
 
 ### 1. The viewer
 
 There are two layers (see [references/profile.md](references/profile.md)):
 
-1. The **base profile**, `~/.explainer-video/profile.md`: who the viewer is, what they already know, language, voice, summary style.
+1. The **base profile**, `~/.study-explainer-video/profile.md`: who the viewer is, what they already know, language, voice, summary style.
 2. The **project profile**, `explainer-video-profile.md` in the working folder or the nearest folder above it: the goal, the context to
    connect to (a thesis, a course), extra prior knowledge, where files go. It adds to the base profile and wins when they differ.
 

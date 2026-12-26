@@ -5,10 +5,10 @@ skill builds has the fonts and `rough.js` inside, and KaTeX if it shows formulas
 
 | Part | Version | Licence | Where |
 |---|---|---|---|
-| [rough.js](https://github.com/rough-stuff/rough) by Preet Shihn | 4.6.6 | MIT | [rough.LICENSE.txt](skills/explainer-video/assets/vendor/rough.LICENSE.txt) |
-| [KaTeX](https://katex.org) by Khan Academy and contributors, with its fonts | 0.19.1 | MIT (fonts: SIL OFL 1.1) | [LICENSE.txt](skills/explainer-video/assets/vendor/katex/LICENSE.txt) |
-| [Kalam](https://github.com/itfoundry/kalam) by Indian Type Foundry | from Fontsource | SIL OFL 1.1 | [Kalam.OFL.txt](skills/explainer-video/assets/vendor/fonts/Kalam.OFL.txt) |
-| [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) by the JetBrains Mono Project Authors | from Fontsource | SIL OFL 1.1 | [JetBrainsMono.OFL.txt](skills/explainer-video/assets/vendor/fonts/JetBrainsMono.OFL.txt) |
+| [rough.js](https://github.com/rough-stuff/rough) by Preet Shihn | 4.6.6 | MIT | [rough.LICENSE.txt](skills/study-explainer-video/assets/vendor/rough.LICENSE.txt) |
+| [KaTeX](https://katex.org) by Khan Academy and contributors, with its fonts | 0.19.1 | MIT (fonts: SIL OFL 1.1) | [LICENSE.txt](skills/study-explainer-video/assets/vendor/katex/LICENSE.txt) |
+| [Kalam](https://github.com/itfoundry/kalam) by Indian Type Foundry | from Fontsource | SIL OFL 1.1 | [Kalam.OFL.txt](skills/study-explainer-video/assets/vendor/fonts/Kalam.OFL.txt) |
+| [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) by the JetBrains Mono Project Authors | from Fontsource | SIL OFL 1.1 | [JetBrainsMono.OFL.txt](skills/study-explainer-video/assets/vendor/fonts/JetBrainsMono.OFL.txt) |
 
 The voice in the example video was made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0) by hexgrad.
 

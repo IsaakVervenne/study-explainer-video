@@ -9,16 +9,16 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "skills" / "explainer-video"
+SKILL = ROOT / "skills" / "study-explainer-video"
 SCRIPTS = SKILL / "scripts"
 EXAMPLE = ROOT / "examples" / "hash-tables"
 
-os.environ["EXPLAINER_VIDEO_HOME"] = tempfile.mkdtemp(prefix="explainer-video-test-")  # before the scripts are imported
+os.environ["STUDY_EXPLAINER_VIDEO_HOME"] = tempfile.mkdtemp(prefix="study-explainer-video-test-")  # before the scripts are imported
 sys.path.insert(0, str(SCRIPTS))
 
 
 def pytest_sessionfinish():
-    shutil.rmtree(os.environ["EXPLAINER_VIDEO_HOME"], ignore_errors=True)
+    shutil.rmtree(os.environ["STUDY_EXPLAINER_VIDEO_HOME"], ignore_errors=True)
 
 
 def run(script: str, *args, **env) -> subprocess.CompletedProcess:

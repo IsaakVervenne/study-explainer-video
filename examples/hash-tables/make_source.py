@@ -12,7 +12,7 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SKILL = HERE.parents[1] / "skills" / "explainer-video"
+SKILL = HERE.parents[1] / "skills" / "study-explainer-video"
 KATEX = (SKILL / "assets" / "vendor" / "katex").as_uri()  # its fonts are free to embed, unlike most system fonts
 sys.path.insert(0, str(SKILL / "scripts"))
 from screenshots import find_browser  # noqa: E402
@@ -89,7 +89,7 @@ thead tr:last-child, table {{ border-bottom: 1.5px solid #111 }} table {{ border
 .f {{ text-align: center; font-size: 13pt; margin: 10pt }} figure {{ margin: 10pt 0; text-align: center }}
 figcaption, caption {{ font-size: 10pt; color: #333; caption-side: bottom; padding-top: 5pt }} svg text {{ font: 14px KaTeX_Main }}
 .page2 {{ break-before: page }}</style>
-<h1>How full can a hash table get?</h1><p class="by">A small measurement of linear probing. Example document of the explainer-video project.</p>
+<h1>How full can a hash table get?</h1><p class="by">A small measurement of linear probing. Example for study-explainer-video.</p>
 <h2>1. The question</h2>
 <p>A hash table turns a key into a slot number and stores the key there. If the slot is taken, <b>linear probing</b> simply tries the
 next slot, and the next, until one is free. Looking a key up follows the same path. It stops at the key, or at the first free

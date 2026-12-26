@@ -51,8 +51,8 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - run: python skills/explainer-video/scripts/setup_env.py
-      - run: python skills/explainer-video/scripts/build.py examples/hash-tables/explainer-video/script_en.json --engine silent
+      - run: python skills/study-explainer-video/scripts/setup_env.py
+      - run: python skills/study-explainer-video/scripts/build.py examples/hash-tables/explainer-video/script_en.json --engine silent
 
   secrets:
     runs-on: ubuntu-24.04

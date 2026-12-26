@@ -1,7 +1,7 @@
 """Install what the skill needs and report what is there. Uses only the standard library, so any Python 3.10+ can run it.
 
 Usage:
-    python setup_env.py              # create ~/.explainer-video/venv, install the packages, then report
+    python setup_env.py              # create ~/.study-explainer-video/venv, install the packages, then report
     python setup_env.py --kokoro     # also install the local voice (large: it brings PyTorch)
     python setup_env.py --upgrade    # newer versions, e.g. when the online voice stops answering
     python setup_env.py --check      # only report
