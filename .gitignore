@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# built videos and their cache can be made again; the example is the exception
+**/explainer-video/build/
+explainer_*.html
+!examples/**/explainer_*.html
+
+# viewer profiles are personal
+explainer-video-profile.md

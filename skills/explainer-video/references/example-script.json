@@ -1,0 +1,147 @@
+{
+  "title": "How full can a hash table get?",
+  "subtitle": "Example of the explainer-video skill, made from its own two-page test document",
+  "lang": "en",
+  "pdf": "../source.pdf",
+  "math": true,
+  "scenes": [
+    {
+      "layout": "stack",
+      "beats": [
+        {
+          "say": "Your program looks something up in a table. It takes two steps. A week later there is more data, and the same lookup takes fifty. Nothing in the code has changed.",
+          "add": [{ "type": "title", "text": "How full can a hash table get?", "sub": "From 2 steps to 50, without touching the code" }]
+        },
+        {
+          "say": "The document we are looking at measured where that comes from. The answer fits in one table and one curve.",
+          "add": [{ "type": "text", "size": "big", "text": "==One table, one curve, one rule of thumb==" }]
+        }
+      ]
+    },
+    {
+      "chapter": "Background",
+      "heading": "A full slot sends you to the next one",
+      "layout": "split",
+      "beats": [
+        {
+          "say": "A hash table turns a key into a slot number. If that slot is taken, linear probing simply tries the next one, and the next, until it finds a free slot.",
+          "add": [
+            { "type": "bullet", "text": "**Hash**: key → slot number" },
+            { "type": "code", "title": "insert \"mango\"", "text": "hash(\"mango\") = 3\n\nslot 3   apple    taken\nslot 4   pear     taken\nslot 5   plum     taken\nslot 6   ----     free: put it here", "bad": [3, 4, 5] }
+          ]
+        },
+        {
+          "say": "Looking a key up follows the same path. It stops at the key itself, or at the first free slot. That free slot proves that the key is not there.",
+          "add": [{ "type": "bullet", "text": "**Lookup**: walk until you find the key, or a free slot" }]
+        },
+        {
+          "say": "So the length of those occupied runs decides how fast you are. And the fuller the table, the longer the runs.",
+          "add": [{ "type": "note", "color": "red", "text": "Fuller table → longer runs → slower lookups" }]
+        }
+      ]
+    },
+    {
+      "chapter": "Method",
+      "heading": "Count slots, not seconds",
+      "layout": "stack",
+      "beats": [
+        {
+          "say": "The method is simple. Fill a table of about ten thousand slots with random keys, up to a chosen load. Then count how many slots a lookup inspects. Do that for forty tables per load, and take the average.",
+          "add": [{ "type": "flow", "boxes": [
+            { "icon": "🎲", "label": "random keys", "sub": "10,007 slots", "color": "gray" },
+            { "icon": "📦", "label": "fill to a load", "sub": "50% to 95%", "color": "blue" },
+            { "icon": "🔍", "label": "count slots", "sub": "present and absent keys", "color": "blue" },
+            { "value": "40×", "label": "average", "sub": "p. 1, section 2", "color": "green" }
+          ] }]
+        },
+        {
+          "say": "They compare that with two classic formulas by Knuth. Alpha is the load. Look at the square in the second one: that is for keys that are absent.",
+          "add": [{ "type": "note", "color": "blue", "text": "present: $\\tfrac12\\left(1+\\frac{1}{1-\\alpha}\\right)$    absent: $\\tfrac12\\left(1+\\frac{1}{(1-\\alpha)^2}\\right)$" }]
+        }
+      ]
+    },
+    {
+      "chapter": "Pause",
+      "heading": "Before you see the numbers",
+      "layout": "stack",
+      "beats": [
+        {
+          "say": "Quick check. Why would a key that is absent cost more than a key that is present? Think it over, and press space when you're ready.",
+          "wait": true,
+          "add": [{ "type": "quiz", "id": "q1", "q": "Why is looking up an absent key more expensive than a present one?", "a": "A present key is found somewhere **along** the run. An absent key is only ruled out at the **end** of it, at the first free slot (p. 2)." }]
+        },
+        {
+          "say": "A key that is present is found somewhere along the run. An absent key is only ruled out at the very end, at the first free slot.",
+          "add": [{ "type": "reveal", "target": "q1" }]
+        }
+      ]
+    },
+    {
+      "chapter": "Result",
+      "heading": "Failed lookups get expensive first",
+      "layout": "stack",
+      "beats": [
+        {
+          "say": "Here is Table 1. The load goes up from top to bottom. On the left, keys that are present. On the right, keys that are absent.",
+          "add": [{ "type": "figure", "id": "t1", "page": 1, "clip": [0.1, 0.578, 0.9, 0.846], "h": 520, "caption": "Table 1, p. 1: average number of slots inspected per lookup" }]
+        },
+        {
+          "say": "At seventy percent, a failed lookup inspects about six slots. That is still fine.",
+          "add": [{ "type": "mark", "target": "t1", "rect": [0.0, 0.504, 1.0, 0.623] }]
+        },
+        {
+          "say": "At ninety percent it is forty-nine. Eight times as many, for a table that is only a little fuller.",
+          "add": [{ "type": "mark", "target": "t1", "rect": [0.61, 0.746, 0.755, 0.866], "color": "red", "label": "8× more" }]
+        },
+        {
+          "say": "And notice that the measurements follow the formulas closely, until the last row. The formulas are meant for very large tables, and this one is not that large.",
+          "add": [{ "type": "mark", "target": "t1", "rect": [0.61, 0.874, 0.97, 0.99], "color": "blue", "label": "gap" }]
+        }
+      ]
+    },
+    {
+      "chapter": "Result",
+      "heading": "The curve bends long before 100%",
+      "layout": "split",
+      "beats": [
+        {
+          "say": "Figure 1 shows the same numbers as a curve. The blue line, for keys that are present, stays low for a long time.",
+          "add": [
+            { "type": "figure", "id": "f1", "page": 2, "clip": [0.1, 0.09, 0.92, 0.372], "w": 820, "h": 480, "caption": "Figure 1, p. 2: slots inspected against load" },
+            { "type": "bullet", "text": "**Present**: 5.5 slots at 90%" }
+          ]
+        },
+        {
+          "say": "The red line, for absent keys, leaves the ground around seventy percent.",
+          "add": [
+            { "type": "mark", "target": "f1", "rect": [0.49, 0.61, 0.56, 0.74], "color": "red", "shape": "ellipse", "label": "70%" },
+            { "type": "bullet", "text": "**Absent**: 6 slots at 70%, 49 at 90%" }
+          ]
+        },
+        {
+          "say": "So the rule of thumb is: make the table bigger at about seventy percent. Waiting until ninety saves a fifth of the memory, and makes failed lookups eight times as expensive.",
+          "add": [{ "type": "note", "color": "green", "text": "Resize at about **70%** full (p. 2)" }]
+        }
+      ]
+    },
+    {
+      "chapter": "Read it yourself",
+      "heading": "Two things the numbers do not say",
+      "layout": "stack",
+      "beats": [
+        {
+          "say": "Two warnings from the document itself. The keys were random. Real keys with a weak hash function clump more.",
+          "add": [{ "type": "bullet", "text": "Random keys = an **ideal** hash. Yours may clump more" }]
+        },
+        {
+          "say": "And they counted slots, not time. Neighbouring slots often share a cache line, so in practice linear probing is faster than these counts suggest.",
+          "add": [{ "type": "bullet", "text": "Slots are not nanoseconds: **neighbours are cheap** to read" }]
+        },
+        {
+          "say": "The whole document is two pages. If you only read one thing, take Table 1, and work out the row for eighty-five percent yourself. See you in the next video!",
+          "add": [{ "type": "note", "color": "yellow", "text": "Your turn: what do the formulas give at $\\alpha = 0.85$?" }]
+        }
+      ]
+    }
+  ]
+}

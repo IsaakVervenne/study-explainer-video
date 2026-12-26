@@ -1,0 +1,6 @@
+# Installed by setup_env.py into ~/.explainer-video/venv
+edge-tts>=7.2,<8
+pypdfium2>=5.0,<6
+pillow>=11.0,<14
+soundfile>=0.13.1,<1
+numpy>=1.26,<3

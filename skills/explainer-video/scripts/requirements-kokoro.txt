@@ -1,0 +1,2 @@
+# Optional local voice (setup_env.py --kokoro). Pulls in PyTorch, so expect a large download.
+kokoro==0.9.4
