@@ -61,7 +61,7 @@ code { font-family: var(--mono); font-size: .8em; background: var(--gray-bg); pa
 .flow .el:not(.in) { opacity: 0; }
 .figure { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 100%; }
 .figure .img { position: relative; background: #fff; padding: 14px; border-radius: 6px; box-shadow: 0 4px 18px #0002; line-height: 0; }
-.figure img { display: block; max-width: 100%; object-fit: contain; }
+.figure img { display: block; max-width: 100%; height: auto; }
 .figure .cap { font-size: 24px; color: var(--muted); }
 .mark { position: absolute; pointer-events: none; }
 .mark.yellow { background: #ffd84d66; mix-blend-mode: multiply; border-radius: 4px; transform: scaleX(0); transform-origin: left; }
@@ -235,7 +235,10 @@ function make(el) {
     case "figure": {
       d.className = "figure";
       const h = el.h || 560;
-      d.innerHTML = `<div class="img"><img src="${el.src}" style="max-height:${h}px${el.w ? `;width:${el.w}px` : ""}"></div>` +
+      // As large as w and h both allow, in the shape of the picture (build.py gives its size): with margins inside the img, or
+      // a size that is only known after loading, the marks would be off.
+      const [nw, nh] = el.size;
+      d.innerHTML = `<div class="img"><img src="${el.src}" alt="" style="width:${Math.min(el.w || nw, h * nw / nh)}px;aspect-ratio:${nw}/${nh}"></div>` +
         (el.caption ? `<div class="cap">${md(el.caption)}</div>` : "");
       break;
     }

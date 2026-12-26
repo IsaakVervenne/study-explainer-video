@@ -23,6 +23,8 @@ def test_every_beat_has_audio_and_subtitles(html):
     assert all(b["audio"].startswith("data:audio/mpeg;base64,") and b["dur"] > 0 and b["subs"] for b in beats)
     figures = [el for b in beats for el in b["add"] if el["type"] == "figure"]
     assert figures and all(f["src"].startswith("data:image/png;base64,") for f in figures)
+    width, height = figures[0]["size"]  # Table 1: 80% x 26.8% of an A4 page
+    assert width / height == pytest.approx(0.8 * 595 / (0.268 * 842), rel=0.01)
 
 
 def test_html_loads_nothing_from_elsewhere(html):

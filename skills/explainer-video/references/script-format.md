@@ -37,7 +37,7 @@
 | `bullet` | `text` | With an arrow in front |
 | `note` | `text`, `color`: `yellow` / `red` / `blue` / `green` | Box with a sketched border |
 | `flow` | `boxes: [{icon, value, label, sub, color}]`, `arrows` (default true) | Boxes: with arrows a pipeline or funnel, without arrows key numbers side by side. `color`: `blue` / `red` / `green` / `gray` |
-| `figure` | `id`, `page`, `clip: [x0,y0,x1,y1]` (fractions of the page, default the whole page), `pdf` (optional, another source), `h` (max height in px, default 560), `w`, `caption` | Cut-out of the pdf at 220 dpi |
+| `figure` | `id`, `page`, `clip: [x0,y0,x1,y1]` (fractions of the page, default the whole page), `pdf` (optional, another source), `h` (max height in px, default 560), `w` (max width in px), `caption` | Cut-out of the pdf at 220 dpi |
 | `mark` | `target` (id of a figure), `rect` (fractions **of the cut-out**), `color` (`yellow` = highlighter; `red` / `blue` / `green` = frame), `label`, `shape: "ellipse"` | Highlights a row, cell or formula. The player puts the `label` where it covers least. Keep labels under 20 characters; `$…$` is allowed. On a **dark** figure `yellow` is invisible: use a frame |
 | `code` | `title`, `text`, `bad: [line numbers]` | Dark code window; `bad` lines in red |
 | `quiz` | `id`, `q`, `a` | Pause question; the answer stays hidden until a `reveal` |

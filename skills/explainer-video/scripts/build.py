@@ -289,6 +289,7 @@ def choose_voice(script: dict, engine: str, voice: str | None) -> str:
 
 
 async def build(script_path: Path, engine: str | None = None, voice: str | None = None) -> Path:
+    from PIL import Image
     script, base = load(script_path), script_path.parent
     build_dir = base / "build"
     for d in ("audio", "img"):
@@ -307,6 +308,8 @@ async def build(script_path: Path, engine: str | None = None, voice: str | None 
         png = build_dir / "img" / f"{key(str(src), str(src.stat().st_mtime_ns), str(el['page']), json.dumps(clip))}.png"
         if not png.exists():
             render(get_page(open_pdf(src), el["page"], src), 220, clip).save(png)
+        with Image.open(png) as img:
+            el["size"] = img.size
         el["src"] = data_uri(png, "image/png")
 
     audio: list[tuple[dict, Path, Path]] = []

@@ -42,7 +42,7 @@ Call the scripts by their full path: `python "${CLAUDE_SKILL_DIR}/scripts/build.
 ### 0. Setup, once
 
 Run `python "${CLAUDE_SKILL_DIR}/scripts/setup_env.py" --check`. If something required is missing, tell the user in one line that the
-packages go into `~/.explainer-video/venv` and nothing else on the system changes, and run it without `--check`. A script that misses a
+packages go into `~/.explainer-video/venv` (or `$EXPLAINER_VIDEO_HOME/venv`, if that is set) and nothing else on the system changes, and run it without `--check`. A script that misses a
 package stops with the command that installs it.
 
 ### 1. The viewer
@@ -55,6 +55,8 @@ There are two layers (see [references/profile.md](references/profile.md)):
 
 Read both. Together they decide the language, what needs no explanation, the goal (triage, understanding, exam) and the context.
 - **No base profile?** Ask the questions from `profile.md` in one short message and save the answers. Not in this skill's folder.
+- **Nobody there to answer** (for example in an automated run)? Take the level and the goal from the request, say what you assumed, and do not save a
+  profile.
 - **No project profile?** Ask only the project questions. For a one-off video, use the base profile and offer to make one.
 
 The profiles win from the defaults below. **Language:** a video can be in any language with an online voice. Buttons and quiz labels exist

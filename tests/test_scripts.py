@@ -55,6 +55,23 @@ def test_setup_check_is_honest(tmp_path):
     assert ("Not ready" in r.stdout) == bool(r.returncode) == ("MISSING" in r.stdout)
 
 
+def test_a_failed_setup_leaves_nothing_behind(tmp_path, monkeypatch):
+    """Debian without python3-venv: the venv module fails halfway. The next try has to start again."""
+    import setup_env
+    venv = tmp_path / "venv"
+    monkeypatch.setattr(setup_env, "VENV", venv)
+    monkeypatch.setattr(setup_env, "venv_python", lambda: venv / "python")
+
+    def fail(cmd, **_):
+        venv.mkdir()
+        return subprocess.CompletedProcess(cmd, 1)
+
+    monkeypatch.setattr(setup_env.subprocess, "run", fail)
+    with pytest.raises(SystemExit, match="Could not create a virtual environment"):
+        setup_env.install(kokoro=False, upgrade=False)
+    assert not venv.exists()
+
+
 def test_slides_without_a_converter(tmp_path, monkeypatch, capsys):
     deck = tmp_path / "deck.pptx"
     deck.write_bytes(b"x")

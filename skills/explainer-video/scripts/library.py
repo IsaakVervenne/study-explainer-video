@@ -1375,7 +1375,7 @@ function bar(x, base, w, h, r) { // bar with a rounded top (r), standing on the 
 WATCH = r"""
 <div class="watch">
   <div>
-    <div class="player"><iframe id="frame" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
+    <div class="player"><iframe id="frame" allow="autoplay; fullscreen"></iframe></div>
     <h1 id="title"></h1>
     <div class="owner">
       <span id="av"></span><div class="who"><b id="topic"></b><span class="meta" id="folder"></span></div>

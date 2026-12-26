@@ -9,6 +9,7 @@ Usage:
 The other scripts find that venv by themselves, so you can keep calling them with any Python.
 """
 import argparse
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -52,9 +53,10 @@ def install(kokoro: bool, upgrade: bool) -> None:
     if kokoro and sys.version_info >= (3, 13):
         sys.exit("The kokoro package supports Python 3.10 to 3.12. Run this script with one of those "
                  f"(remove {VENV} first if it was made with a newer Python).")
-    if not venv_python().exists():
+    if "pip" not in modules_in(venv_python(), ["pip"]):  # also when an earlier try stopped halfway
         print(f"Creating {VENV} ...", flush=True)
-        if subprocess.run([sys.executable, "-m", "venv", str(VENV)], check=False).returncode:
+        if subprocess.run([sys.executable, "-m", "venv", "--clear", str(VENV)], check=False).returncode:
+            shutil.rmtree(VENV, ignore_errors=True)
             hint = " On Debian or Ubuntu: sudo apt install python3-venv" if sys.platform == "linux" else ""
             sys.exit(f"Could not create a virtual environment.{hint}")
     cmd = [str(venv_python()), "-m", "pip", "install", "--disable-pip-version-check", "-q"]
