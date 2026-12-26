@@ -100,7 +100,17 @@ def test_other_websites_are_refused(ask, vid, video):
     assert ask("/", Host="127.0.0.1.evil.example:8787")[0] == 403
     assert ask("/open?path=" + quote(str(video)), Sec_Fetch_Site="cross-site")[0] == 403
     assert ask(f"/api/watched/{vid}", "POST", {"watched": False})[0] == 403  # without our own header
+    assert ask(f"/api/watched/{vid}", "POST", {"watched": False}, Sec_Fetch_Site="cross-site", **POST)[0] == 403
     assert ask("/", Sec_Fetch_Site="none")[0] == 200
+
+
+def test_a_link_on_another_website_works_only_when_clicked(ask, video):
+    path = "/open?path=" + quote(str(video))
+    page = {"Sec_Fetch_Site": "cross-site", "Sec_Fetch_Mode": "navigate", "Sec_Fetch_Dest": "document"}
+    assert ask(path, **page)[0] == 403  # a script or a redirect sent you there
+    assert ask(path, Sec_Fetch_User="?1", **page)[0] == 302
+    assert ask(path, Sec_Fetch_User="?1", **{**page, "Sec_Fetch_Dest": "iframe"})[0] == 403
+    assert ask(path, Sec_Fetch_User="?1", Host="evil.example", **page)[0] == 403
 
 
 @pytest.mark.parametrize("path", [r"\\server\share\explainer_en.html", "//server/share/explainer_en.html", "/etc/passwd", ""])

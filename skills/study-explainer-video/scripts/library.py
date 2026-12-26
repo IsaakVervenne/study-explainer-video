@@ -602,9 +602,13 @@ class Handler(BaseHTTPRequestHandler):
 
     def refused(self) -> bool:
         """Other websites must not reach the library. The Host check stops DNS rebinding (a site that points its own name at
-        127.0.0.1). Sec-Fetch-Site stops a page elsewhere from calling /open with a path of its choice."""
-        ok = (self.headers.get("Host") or "").rsplit(":", 1)[0] in ("127.0.0.1", "localhost") and \
-            self.headers.get("Sec-Fetch-Site") not in ("cross-site", "same-site")
+        127.0.0.1). Sec-Fetch-Site stops a page elsewhere from calling /open with a path of its choice. A link that you click
+        yourself, such as the one of build.py in a chat in the browser, is fine."""
+        h = self.headers
+        clicked = (self.command, h.get("Sec-Fetch-Mode"), h.get("Sec-Fetch-Dest"), h.get("Sec-Fetch-User")) == \
+            ("GET", "navigate", "document", "?1")
+        ok = (h.get("Host") or "").rsplit(":", 1)[0] in ("127.0.0.1", "localhost") and \
+            (h.get("Sec-Fetch-Site") not in ("cross-site", "same-site") or clicked)
         if not ok:
             self.send(b"forbidden", "text/plain; charset=utf-8", 403)
         return not ok

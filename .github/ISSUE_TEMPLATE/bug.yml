@@ -28,7 +28,7 @@ body:
     id: version
     attributes:
       label: Version of the plugin
-      placeholder: "0.1.0 (see /plugin)"
+      placeholder: "0.1.1 (see /plugin)"
   - type: checkboxes
     id: rights
     attributes:
