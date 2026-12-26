@@ -49,7 +49,7 @@ the lookup walks to the end of the run, so it grows with the square
 { "blocks": { "Linear probing": [{ "src": "ch4/slide14.png", "caption": "Slide 14: inserting a key" }] } }
 ```
 
-Paths are relative to the `typing` folder and must stay inside the folder above it. Make the images with `crop.py`. *⧉ Second screen* shows the
+Paths are relative to the `typing` folder and must stay inside the folder above it. Make the images with `crop.py`. *Second screen* shows the
 figures in a window of their own that follows the typing.
 
 ## Changing a text that was already typed

@@ -69,16 +69,17 @@ This command replaces the example video by a silent one; `git checkout examples`
 
 | Engine | Voice | What leaves your computer | Languages |
 |---|---|---|---|
-| `edge` (default) | The read-aloud voices of Microsoft Edge, through [edge-tts](https://github.com/rany2/edge-tts) (LGPL 3.0) | **Every sentence the voice says goes to Microsoft** | The languages Edge has a voice for |
+| `edge` (default) | The read-aloud voices of Microsoft Edge, through [edge-tts](https://github.com/rany2/edge-tts) (LGPL 3.0) | **Every sentence the voice says goes to Microsoft** | About 75 languages; with buttons in English or Dutch |
 | `kokoro` | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0) | Nothing while speaking. The model is downloaded once | English |
 | `silent` | None; for a quick look at the layout | Nothing | All |
 
 - **Claude reads your source.** Claude Code sends the text and page images of your paper or slides to Anthropic, or to the provider you configured, whichever voice
   you choose.
 - **edge-tts is not a Microsoft product.** It uses the service behind the read-aloud button of Edge, without a key. I found no Microsoft terms that clearly
-  allow or forbid this use, or that say whether you may publish the audio. The service can also change or stop. For a video that you want to publish, use
+  allow or forbid this use, or that say whether you may publish the audio. The service can also change or stop. It slows down after a few requests, so the voice of a long video can take several minutes; the
+  script tries again by itself and keeps what is finished. For a video that you want to publish, use
   `kokoro` or a voice of which you know the terms. The example video uses `kokoro` for this reason.
-- **Kokoro** needs Python 3.10 to 3.12 and __KOKORO_SIZE__. Ask Claude to "set up the local voice", or run `setup_env.py --kokoro`.
+- **Kokoro** needs Python 3.10 to 3.12 and about 2 GB of disk space, mostly for PyTorch. Ask Claude to "set up the local voice", or run `setup_env.py --kokoro`.
 - **Watching sends nothing.** Audio, images and fonts are inside the HTML file, and the file blocks requests to other servers.
 
 ## Rights on papers and slides
@@ -105,7 +106,7 @@ Ask Claude to "open my video library", or run `library.py --open` from the skill
 (`http://127.0.0.1:8787`) with all the videos you built. You can search in what is said, continue where you stopped, and see chapters and transcript next to the
 player. It is optional: every video also works on its own.
 
-![The library with four videos in two topics](docs/library.png)
+![The library: a video with its chapters and transcript, and other videos of the same topic (invented titles)](docs/library.png)
 
 The library can also show a text to type along with a lecture, with your speed and progress ([typing.md](skills/explainer-video/references/typing.md)).
 

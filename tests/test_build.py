@@ -1,3 +1,4 @@
+import asyncio
 import copy
 import json
 import re
@@ -105,3 +106,21 @@ def test_choice_of_voice():
         build.choose_voice({"lang": "nl"}, "kokoro", None)
     with pytest.raises(SystemExit, match="--list-voices"):
         build.choose_voice({"lang": "fi"}, "edge", None)
+
+
+def test_the_online_voice_is_tried_again(tmp_path, monkeypatch):
+    calls = []
+
+    async def speak(text, voice, rate, mp3):
+        calls.append(text)
+        if text == "never" or calls.count(text) < 2:
+            raise ConnectionError("dropped")
+        return [{"t": 0, "text": text}]
+
+    monkeypatch.setattr(build, "speak_edge", speak)
+    monkeypatch.setattr(build, "EDGE_RETRY_AFTER", (0, 0))
+    jobs = [(t, tmp_path / f"{t}.mp3", tmp_path / f"{t}.json") for t in ("a", "never", "b", "c")]
+    with pytest.raises(SystemExit, match="did not work for 1 of 4 beats"):
+        asyncio.run(build.make_audio(jobs, "edge", "voice", "+0%"))
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["a.json", "b.json", "c.json"]  # the others are kept
+    assert calls.count("never") == 3

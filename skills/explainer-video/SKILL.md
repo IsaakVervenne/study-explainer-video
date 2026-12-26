@@ -108,7 +108,8 @@ the json. For formulas use `"math": true` and `$…$` in on-screen text. In `say
    to the voice service. Look at the chapters with a lot on screen (`split` with formulas or two figures). The player shrinks a column that
    is too full, but two figures above each other in one column get too small: give the second its own chapter. Do not run several
    `screenshots.py` at once.
-3. `build.py <json>` for the real voice. Audio is cached, so a rebuild only costs the beats you changed.
+3. `build.py <json>` for the real voice. Audio is cached, so a rebuild only costs the beats you changed. The online voice slows down after a few
+   requests, so run this in the background or with a long timeout. If it stops, run it again: it continues where it was.
 4. Read the transcript against the source: numbers, pages, and is every "according to the paper" right? Your own interpretation is marked
    as such, on screen and in the voice. Every addition is verified, has a `➕` and a source.
 
@@ -126,6 +127,6 @@ the json. For formulas use `"math": true` and `$…$` in on-screen text. In `say
 
 - The default voice (`edge`) is **online**: every `say` text goes to Microsoft. That is fine for published papers. Do not put confidential
   details, for example from a profile, in `say`. If in doubt, ask.
-- `--engine kokoro` speaks on this computer, in English only. It needs `setup_env.py --kokoro` (a large download) and uses a lot of CPU.
+- `--engine kokoro` speaks on this computer, in English only. It needs `setup_env.py --kokoro` (about 2 GB) and uses a lot of CPU.
   Suggest it for confidential English sources.
 - The pdf, the images and the profiles are not sent to the voice service.

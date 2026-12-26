@@ -1381,7 +1381,7 @@ WATCH = r"""
       <span id="av"></span><div class="who"><b id="topic"></b><span class="meta" id="folder"></span></div>
       <button class="pill" id="watched"></button>
       <a class="pill" id="typebtn" hidden title="Type the summary of this lesson">⌨ Type</a>
-      <button class="pill primary" id="next" hidden>Next ⏭</button>
+      <button class="pill primary" id="next" hidden>Next →</button>
       <button class="pill" id="reveal" title="Show the file in its folder">📁 Show in folder</button>
       <a class="pill" id="standalone" target="_blank" title="Open the player on its own">↗ Open alone</a>
     </div>
@@ -1407,7 +1407,7 @@ $("#av").outerHTML = avatar(v.topic);
 $("#topic").innerHTML = `<a href="/?topic=${encodeURIComponent(v.topic)}">${esc(v.topic)}</a>`;
 $("#folder").innerHTML = v.folder ? `<a href="/?topic=${encodeURIComponent(v.topic)}&folder=${encodeURIComponent(v.folder.split("/")[0])}">${esc(v.folder)}</a>` : "";
 $("#stats").innerHTML = `${fmt(v.duration)} at 1×<span class="sep"></span>${v.chapters} chapters` +
-  (v.quizzes ? `<span class="sep"></span>${v.quizzes} pause questions` : "") + `<span class="sep"></span>${ago(v.mtime)}` +
+  (v.quizzes ? `<span class="sep"></span>${v.quizzes} pause question${v.quizzes === 1 ? "" : "s"}` : "") + `<span class="sep"></span>${ago(v.mtime)}` +
   (v.lang ? `<span class="sep"></span>${esc(v.lang.toUpperCase())}` : "");
 $("#subtitle").textContent = v.subtitle || "";
 $("#standalone").href = `/video/${v.id}`;
@@ -1457,7 +1457,7 @@ addEventListener("message", e => {
   const c = document.querySelector(`.chap[data-s="${e.data.si}"]`);
   if (c) { c.classList.add("on"); const box = $("#chapters"); if (c.offsetTop < box.scrollTop || c.offsetTop > box.scrollTop + box.clientHeight - 40) box.scrollTop = c.offsetTop - 60; }
   if (e.data.evPos >= e.data.beats - 1 && !v.watched) setWatched(v, true).then(showWatched); // watched to the end
-  if (e.data.evPos >= e.data.beats - 1 && !e.data.playing && next) $("#next").textContent = "Next: " + next.title.slice(0, 40) + (next.title.length > 40 ? "…" : "") + " ⏭";
+  if (e.data.evPos >= e.data.beats - 1 && !e.data.playing && next) $("#next").textContent = "Next: " + next.title.slice(0, 40) + (next.title.length > 40 ? "…" : "") + " →";
 });
 const start = parseInt(params.get("s") || "0", 10);
 frame.addEventListener("load", () => { if (start > 0) go(start - 1, false); frame.focus(); }, { once: true });

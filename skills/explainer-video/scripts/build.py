@@ -36,6 +36,8 @@ from _common import ASSETS, PORT, SCRIPTS, VIDEO_PREFIX, get_page, need, open_pd
 VOICES = {"en": "en-US-AndrewMultilingualNeural", "nl": "nl-BE-ArnaudNeural"}  # edge; for another language set "voice"
 KOKORO_VOICE = "af_heart"
 SAMPLE_RATE = 24000
+EDGE_PARALLEL = 2
+EDGE_RETRY_AFTER = (2, 6, 15)  # seconds
 WORDS_PER_SECOND = 2.5  # 150 words per minute, for the silent engine
 COLORS = {"note": {"yellow", "red", "blue", "green"}, "mark": {"yellow", "red", "blue", "green"}, "flow": {"blue", "red", "green", "gray"}}
 ELEMENTS = {"title", "text", "bullet", "note", "flow", "figure", "mark", "code", "quiz", "reveal", "dim", "undim"}
@@ -98,27 +100,35 @@ def speak_silent(text: str, mp3: Path) -> list[dict]:
 
 
 async def make_audio(jobs: list[tuple[str, Path, Path]], engine: str, voice: str, rate: str) -> None:
-    async def one(text: str, mp3: Path, meta: Path) -> None:
-        if engine == "edge":
-            subs = await speak_edge(text, voice, rate, mp3)
-        elif engine == "kokoro":
-            subs = speak_kokoro(text, voice, rate, mp3)
-        else:
-            subs = speak_silent(text, mp3)
-        meta.write_text(json.dumps(subs, ensure_ascii=False), encoding="utf-8")  # last: marks the mp3 as complete
+    """Online a few at a time: the service drops connections when it gets many at once. A dropped one is tried again."""
+    free, done = asyncio.Semaphore(EDGE_PARALLEL if engine == "edge" else 1), 0
 
-    step = 6 if engine == "edge" else 1  # online: a few at a time, not all at once
-    for i in range(0, len(jobs), step):
-        try:
-            await asyncio.gather(*(one(*job) for job in jobs[i:i + step]))
-        except Exception as e:
-            if engine != "edge":
-                raise
-            sys.exit(f"The online voice did not work ({type(e).__name__}: {e}).\n"
-                     f"Check the voice name ({voice}) and your connection, and try again: finished audio is kept.\n"
-                     f'If it keeps failing, the service may have changed:  "{sys.executable}" "{SCRIPTS / "setup_env.py"}" --upgrade\n'
-                     "Or use the local voice (--engine kokoro, English only).")
-        print(f"audio {min(i + step, len(jobs))}/{len(jobs)}", file=sys.stderr)
+    async def one(text: str, mp3: Path, meta: Path) -> None:
+        nonlocal done
+        async with free:
+            if engine == "kokoro":
+                subs = speak_kokoro(text, voice, rate, mp3)
+            elif engine == "silent":
+                subs = speak_silent(text, mp3)
+            else:
+                for wait in (*EDGE_RETRY_AFTER, None):
+                    try:
+                        subs = await speak_edge(text, voice, rate, mp3)
+                        break
+                    except Exception:
+                        if wait is None:
+                            raise
+                        await asyncio.sleep(wait)
+        meta.write_text(json.dumps(subs, ensure_ascii=False), encoding="utf-8")  # last: marks the mp3 as complete
+        done += 1
+        print(f"audio {done}/{len(jobs)}", file=sys.stderr)
+
+    failed = [e for e in await asyncio.gather(*(one(*job) for job in jobs), return_exceptions=engine == "edge") if e]
+    if failed:
+        sys.exit(f"The online voice did not work for {len(failed)} of {len(jobs)} beats ({type(failed[0]).__name__}: {failed[0]}).\n"
+                 f"Check the voice name ({voice}) and your connection, and try again: finished audio is kept.\n"
+                 f'If it keeps failing, the service may have changed:  "{sys.executable}" "{SCRIPTS / "setup_env.py"}" --upgrade\n'
+                 "Or use the local voice (--engine kokoro, English only).")
 
 
 # ---------- the script json ----------
