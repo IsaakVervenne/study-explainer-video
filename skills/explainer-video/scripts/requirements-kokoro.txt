@@ -1,2 +1,5 @@
 # Optional local voice (setup_env.py --kokoro). Pulls in PyTorch, so expect a large download.
 kokoro==0.9.4
+# 2.16 dropped torch.jit.script, which a dependency of kokoro (curated-transformers) still calls
+torch>=2.4,<2.16
+setuptools>=84.1.0  # the CPU index of PyTorch brings an old one with known vulnerabilities

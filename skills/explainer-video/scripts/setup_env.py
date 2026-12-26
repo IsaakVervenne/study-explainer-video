@@ -61,8 +61,10 @@ def install(kokoro: bool, upgrade: bool) -> None:
     cmd += ["--upgrade"] if upgrade else []
     if kokoro and sys.platform == "linux" and "torch" not in modules_in(venv_python(), ["torch"]):
         # The PyTorch on PyPI brings several GB of CUDA libraries on Linux; the voice is fast enough without a GPU.
+        lines = (SCRIPTS / "requirements-kokoro.txt").read_text(encoding="utf-8").splitlines()
+        torch = next(line for line in lines if line.startswith("torch"))
         print("Installing PyTorch (CPU version) ...", flush=True)
-        if subprocess.run([*cmd, "torch", "--index-url", "https://download.pytorch.org/whl/cpu"], check=False).returncode:
+        if subprocess.run([*cmd, torch, "--index-url", "https://download.pytorch.org/whl/cpu"], check=False).returncode:
             sys.exit("pip failed; see the message above.")
     for name in ["requirements.txt"] + (["requirements-kokoro.txt"] if kokoro else []):
         print(f"Installing {name} ...", flush=True)
