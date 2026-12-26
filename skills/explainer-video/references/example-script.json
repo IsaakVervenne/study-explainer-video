@@ -56,7 +56,10 @@
         },
         {
           "say": "They compare that with two classic formulas by Knuth. Alpha is the load. Look at the square in the second one: that is for keys that are absent.",
-          "add": [{ "type": "note", "color": "blue", "text": "present: $\\tfrac12\\left(1+\\frac{1}{1-\\alpha}\\right)$    absent: $\\tfrac12\\left(1+\\frac{1}{(1-\\alpha)^2}\\right)$" }]
+          "add": [
+            { "type": "note", "color": "blue", "text": "present: $\\tfrac12\\left(1+\\frac{1}{1-\\alpha}\\right)$" },
+            { "type": "note", "color": "red", "text": "absent: $\\tfrac12\\left(1+\\frac{1}{(1-\\alpha)^2}\\right)$" }
+          ]
         }
       ]
     },
@@ -91,7 +94,7 @@
         },
         {
           "say": "At ninety percent it is forty-nine. Eight times as many, for a table that is only a little fuller.",
-          "add": [{ "type": "mark", "target": "t1", "rect": [0.61, 0.746, 0.755, 0.866], "color": "red", "label": "8× more" }]
+          "add": [{ "type": "mark", "target": "t1", "rect": [0.61, 0.746, 0.755, 0.866], "color": "red", "label": "8×" }]
         },
         {
           "say": "And notice that the measurements follow the formulas closely, until the last row. The formulas are meant for very large tables, and this one is not that large.",

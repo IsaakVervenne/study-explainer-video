@@ -1,0 +1,13 @@
+{
+  "name": "explainer-video",
+  "description": "The explainer-video plugin: papers and lecture slides as narrated videos.",
+  "owner": { "name": "Isaak Vervenne", "url": "https://github.com/IsaakVervenne" },
+  "plugins": [
+    {
+      "name": "explainer-video",
+      "source": "./",
+      "description": "Turns a paper or lecture slides into a narrated explainer video in one HTML file.",
+      "category": "learning"
+    }
+  ]
+}

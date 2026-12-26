@@ -16,28 +16,32 @@ from pathlib import Path
 from _common import HOME, MIN_PYTHON, PACKAGES, SCRIPTS, VENV, utf8_output, venv_python
 
 
-def has(module: str) -> bool:
-    """Whether this Python or the venv has the module (the same two places the scripts look)."""
-    code = f"import importlib.util, sys; sys.exit(importlib.util.find_spec({module!r}) is None)"
-    return any(Path(py).exists() and subprocess.run([str(py), "-c", code], check=False).returncode == 0
-               for py in (sys.executable, venv_python()))
+def modules_in(py: Path) -> set[str]:
+    """Which of the packages this Python can import."""
+    if not py.exists():
+        return set()
+    code = f"import importlib.util as u; print(*[m for m in {list(PACKAGES)} if u.find_spec(m)])"
+    return set(subprocess.run([str(py), "-c", code], capture_output=True, text=True, check=False).stdout.split())
 
 
 def report() -> bool:
     from screenshots import find_browser
-    from to_pdf import find_soffice
-    required = [m for m in PACKAGES if m != "kokoro"]
-    ok = True
+    from to_pdf import find_soffice, has_powerpoint
+    required = {m for m in PACKAGES if m != "kokoro"}
+    here, venv = modules_in(Path(sys.executable)), modules_in(venv_python())
+    # The scripts stay in the Python that called them only when it has everything they need, and otherwise move to the venv.
+    # So a package that sits only in the calling Python does not count when the rest is missing there.
+    found = (here | venv if required <= here else venv)
+    ok = required <= found
     print(f"\nPython {sys.version.split()[0]}  ({sys.executable})\nData folder: {HOME}\n")
-    for m in required:
-        there = has(m)
-        ok &= there
-        print(f"  {'ok     ' if there else 'MISSING'} {PACKAGES[m]}")
-    slides = find_soffice() or ("PowerPoint, if it is installed" if sys.platform == "win32" else None)
+    for m in PACKAGES:
+        if m in required:
+            print(f"  {'ok     ' if m in found else 'MISSING'} {PACKAGES[m]}")
     for name, there, why in (
-        ("LibreOffice", slides, "only to read .pptx; a pdf works without it"),
+        ("slides to pdf", find_soffice() or (has_powerpoint() and "PowerPoint"),
+         "LibreOffice or, on Windows, PowerPoint; only to read .pptx, a pdf works without it"),
         ("Chrome, Edge or Chromium", find_browser(), "only for screenshots.py, which checks the layout"),
-        ("kokoro", has("kokoro") and "installed", "only for the local voice: setup_env.py --kokoro"),
+        ("kokoro", "kokoro" in found and "installed", "only for the local voice: setup_env.py --kokoro"),
     ):
         print(f"  {'ok     ' if there else 'absent '} {name}" + (f": {there}" if there else f" ({why})"))
     print("\nReady." if ok else f'\nNot ready. Run:  "{sys.executable}" "{SCRIPTS / "setup_env.py"}"')

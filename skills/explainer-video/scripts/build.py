@@ -31,12 +31,13 @@ import webbrowser
 from pathlib import Path
 from urllib.parse import quote
 
-from _common import ASSETS, PORT, SCRIPTS, VIDEO_PREFIX, get_page, need, open_pdf, render, utf8_output
+from _common import ASSETS, PORT, SCRIPTS, VIDEO_PREFIX, get_page, need, open_pdf, render, utf8_output, venv_python
 
 VOICES = {"en": "en-US-AndrewMultilingualNeural", "nl": "nl-BE-ArnaudNeural"}  # edge; for another language set "voice"
 KOKORO_VOICE = "af_heart"
 SAMPLE_RATE = 24000
 WORDS_PER_SECOND = 2.5  # 150 words per minute, for the silent engine
+COLORS = {"note": {"yellow", "red", "blue", "green"}, "mark": {"yellow", "red", "blue", "green"}, "flow": {"blue", "red", "green", "gray"}}
 ELEMENTS = {"title", "text", "bullet", "note", "flow", "figure", "mark", "code", "quiz", "reveal", "dim", "undim"}
 
 
@@ -140,6 +141,11 @@ def problems(script: dict) -> list[str]:
                     continue
                 if kind == "figure" and not (el.get("pdf") or script.get("pdf")):
                     out.append(f"{at}: figure without a pdf")
+                for color in [el.get("color")] if kind in ("note", "mark") else [b.get("color") for b in el.get("boxes", [])]:
+                    if color and color not in COLORS[kind]:
+                        out.append(f"{at}: {kind} has color {color!r}; choose from {', '.join(sorted(COLORS[kind]))}")
+                if kind == "figure" and any(not isinstance(el.get(k, 1), (int, float)) for k in ("h", "w")):
+                    out.append(f"{at}: figure needs h and w as numbers (pixels)")
                 if kind == "figure" and "page" not in el:
                     out.append(f"{at}: figure without a page")
                 box = el.get("clip") if kind == "figure" else el.get("rect") if kind == "mark" else None
@@ -268,7 +274,7 @@ def choose_voice(script: dict, engine: str, voice: str | None) -> str:
             sys.exit(f'The local voice only speaks English, and this script has "lang": "{lang}". Use --engine edge (online).')
         return voice if voice and re.fullmatch(r"[ab][fm]_\w+", voice) else KOKORO_VOICE
     if engine == "edge" and not voice and lang not in VOICES:
-        sys.exit(f'Set "voice" in the script for "lang": "{lang}". List the voices with: edge-tts --list-voices')
+        sys.exit(f'Set "voice" in the script for "lang": "{lang}". List the voices with:  "{venv_python()}" -m edge_tts --list-voices')
     return voice or VOICES.get(lang, "")
 
 

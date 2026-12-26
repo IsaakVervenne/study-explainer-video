@@ -36,7 +36,6 @@ import threading
 import time
 import webbrowser
 from email.utils import formatdate, parsedate_to_datetime
-from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -145,7 +144,7 @@ def split_data(html: str) -> tuple[str, dict, str]:
 
 
 def page_file(path: str, st: os.stat_result) -> Path:
-    k = hashlib.sha1(f"{canon(path)}|{st.st_mtime_ns}|{st.st_size}".encode("utf-8")).hexdigest()[:20]
+    k = hashlib.sha1(f"{canon(path)}|{st.st_mtime_ns}|{st.st_size}".encode()).hexdigest()[:20]
     return CACHE / "pages" / f"{k}.html"
 
 
@@ -422,7 +421,7 @@ def typing_page(con, vid: int, path: str, title: str) -> bytes | None:
     data = {"id": vid, "title": title, "file": t.name, "blocks": blocks, "counts": typing_counts(con, t),
             "resume": pos[0] if pos else None,
             "figs": [{"src": f"/tfig/{vid}/{i}", "caption": f["caption"]} for i, f in enumerate(figs)], "blockFigs": per,
-            "history": [dict(zip(["at", "blocks", "secs", "chars", "keys", "errors", "wrong"], r)) for r in hist]}
+            "history": [dict(zip(["at", "blocks", "secs", "chars", "keys", "errors", "wrong"], r, strict=True)) for r in hist]}
     return TYPER.read_text(encoding="utf-8").replace("/*__DATA__*/null", embed(data), 1).encode("utf-8")
 
 
@@ -457,7 +456,7 @@ def stats_data(con) -> dict:
     texts = typing_texts(con)
     by_text = {t["text"]: t for t in texts}
     watch = []
-    for p, day, secs, first, last in con.execute("SELECT path, day, secs, first, last FROM watch_log ORDER BY last"):
+    for p, day, secs, last in con.execute("SELECT path, day, secs, last FROM watch_log ORDER BY last"):
         vid, title, topic = by_path.get(p, (None, Path(p).stem, ""))
         watch.append({"video": vid, "title": title, "topic": topic, "day": day, "secs": secs, "last": last})
     sessions = []
@@ -496,7 +495,7 @@ def video_list(con) -> list[dict]:
             "starts", "thumb", "watched"]
     out = []
     for r in rows:
-        v = dict(zip(keys, r))
+        v = dict(zip(keys, r, strict=True))
         v["starts"] = json.loads(v["starts"])
         v["thumb"] = bool(v["thumb"])
         v["typing"] = typing_summary(con, v["path"])

@@ -1,0 +1,10 @@
+{
+  "name": "explainer-video",
+  "description": "Turns a paper or lecture slides into a narrated explainer video: one HTML file with a voice, cut-outs of the source with highlights, subtitles and pause questions.",
+  "version": "0.1.0",
+  "author": { "name": "Isaak Vervenne", "url": "https://github.com/IsaakVervenne" },
+  "homepage": "https://github.com/IsaakVervenne/explainer-video",
+  "repository": "https://github.com/IsaakVervenne/explainer-video",
+  "license": "MIT",
+  "keywords": ["papers", "slides", "study", "video", "text-to-speech"]
+}

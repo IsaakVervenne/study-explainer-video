@@ -22,6 +22,17 @@ def find_soffice() -> str | None:
     return shutil.which("soffice") or shutil.which("libreoffice") or next((c for c in SOFFICE if Path(c).exists()), None)
 
 
+def has_powerpoint() -> bool:
+    if sys.platform != "win32":
+        return False
+    import winreg
+    try:
+        winreg.CloseKey(winreg.OpenKey(winreg.HKEY_CLASSES_ROOT, "PowerPoint.Application"))
+        return True
+    except OSError:
+        return False
+
+
 def via_soffice(src: Path, out: Path) -> bool:
     exe = find_soffice()
     if not exe:
@@ -36,13 +47,13 @@ def via_soffice(src: Path, out: Path) -> bool:
 
 
 def via_powerpoint(src: Path, out: Path) -> bool:
-    if sys.platform != "win32":
+    if not has_powerpoint():
         return False
     # The paths go through the environment: in the command itself a quote in a file name would end the string.
     ps = ("$ErrorActionPreference = 'Stop'; $app = New-Object -ComObject PowerPoint.Application; "
           "try { $p = $app.Presentations.Open($env:EV_SRC, $true, $false, $false); $p.SaveAs($env:EV_OUT, 32); $p.Close() } "
           "finally { $app.Quit() }")
-    r = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True,
+    r = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True, check=False,
                        env={**os.environ, "EV_SRC": str(src), "EV_OUT": str(out)})
     return r.returncode == 0 and out.exists()
 

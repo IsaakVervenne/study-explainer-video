@@ -68,7 +68,8 @@ code { font-family: var(--mono); font-size: .8em; background: var(--gray-bg); pa
 .mark.yellow.in { transform: scaleX(1); transition: transform .6s ease-out; }
 .mark .r { position: absolute; inset: -8px; width: calc(100% + 16px); height: calc(100% + 16px); overflow: visible; }
 .mlabel { position: absolute; white-space: nowrap; line-height: 1; z-index: 2; opacity: 0; transition: opacity .4s ease .3s;
-  font: 700 26px var(--hand); color: var(--red); background: var(--paper); padding: 4px 10px; border-radius: 6px; }
+  font: 700 26px var(--hand); color: var(--ink); background: var(--paper); padding: 4px 10px; border-radius: 6px; }
+.mlabel.red { color: var(--red); } .mlabel.blue { color: var(--blue); } .mlabel.green { color: var(--green); }
 .mlabel.in { opacity: 1; }
 .code { background: var(--code-bg); color: #e8e8e8; border-radius: 14px; overflow: hidden; max-width: 100%; box-shadow: 0 6px 22px #0003; }
 .code .bar { padding: 12px 18px; font: 18px var(--mono); color: #aaa; display: flex; gap: 8px; align-items: center; background: #2a2b2f; }
@@ -286,7 +287,7 @@ function applyEl(el, animate) {
     m.className = "mark " + (el.color || "yellow");
     wrap.appendChild(m);
     if (el.label) { // a separate element, otherwise it inherits the mix-blend-mode of a yellow mark
-      const lab = document.createElement("span"); lab.className = "mlabel"; lab.innerHTML = md(el.label); renderMath(lab);
+      const lab = document.createElement("span"); lab.className = "mlabel " + (el.color || "yellow"); lab.innerHTML = md(el.label); renderMath(lab);
       wrap.appendChild(lab); m._lab = lab;
       if (animate) requestAnimationFrame(() => requestAnimationFrame(() => lab.classList.add("in"))); else lab.classList.add("in");
     }
