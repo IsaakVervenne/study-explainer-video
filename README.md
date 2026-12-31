@@ -109,7 +109,7 @@ player. It is optional: every video also works on its own.
 
 ![The library: a video with its chapters and transcript, and other videos of the same topic (invented titles)](docs/library.png)
 
-The library can also show a text to type along with a lecture, with your speed and progress ([typing.md](skills/study-explainer-video/references/typing.md)).
+The library can also show a text to type along with a lecture, with its figures and your speed and progress ([typing.md](skills/study-explainer-video/references/typing.md)).
 
 ## Limits
 
