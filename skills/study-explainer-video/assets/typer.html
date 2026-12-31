@@ -39,17 +39,28 @@ label.opt { display: flex; align-items: center; gap: 6px; color: var(--sub); fon
 /* Large type, three lines in view; the rest of the page fades while you type. */
 :root { --type-font: "Courier New", Courier, monospace; --type-size: 30px; --type-lh: 1.65;
   --caret-ms: 150ms; --scroll-ms: 320ms; --smooth: cubic-bezier(.22, .61, .36, 1); }
-/* The middle one of the three lines (the one you type on) is halfway up the screen: 53px header + 42px counters + 1.5 lines. */
-main { overflow-y: auto; padding: max(24px, calc(50vh - 95px - var(--type-size) * var(--type-lh) * 1.5)) 48px 48px; position: relative; }
+/* The middle one of the three lines (the one you type on) is halfway up the screen: 53px header + 42px counters + 1.5 lines.
+   ctrl+arrows move that with --type-y; the limits keep the three lines in view. */
+:root { --type-y: 0; --type-low: max(24px, calc(100vh - 119px - var(--type-size) * var(--type-lh) * 3));
+  --type-top: clamp(24px, calc(50vh - 95px - var(--type-size) * var(--type-lh) * 1.5 + var(--type-y) * 1vh), var(--type-low)); }
+main { overflow-y: auto; padding: var(--type-top) 48px 48px; position: relative; }
 .live, #clip, .preview, .keys, .history { max-width: 1100px; margin-left: auto; margin-right: auto; }
 .live { display: flex; align-items: baseline; gap: 22px; font-family: var(--type-font); color: var(--sub); font-size: 18px;
   height: 36px; margin-bottom: 6px; max-width: 1100px; }
 #counter { color: var(--main); font-size: 26px; }
 .live span small { font-size: 13px; margin-left: 4px; }
+#mouse, #next { display: none; }
+body.nomouse #mouse { display: inline; white-space: nowrap; }
+/* A finished block waits for enter, with its figures in view. */
+body.review #next { display: inline; border: 0; background: none; padding: 0; font: inherit; color: var(--main); white-space: nowrap; cursor: pointer; }
+body.review #caret, body.review #pct { display: none; }
 #clip { height: calc(var(--type-size) * var(--type-lh) * 3); overflow: hidden; max-width: 1100px; }
 #clip.free { height: auto; overflow: visible; }
 header, aside, .keys, .history { transition: opacity .25s; }
 body.focus header, body.focus aside, body.focus .keys, body.focus .history { opacity: 0; }
+/* Mouse ignored: no pointer, hover or tooltips while you type. */
+html:has(body.nomouse.focus #overlay[hidden]) { cursor: none; }
+body.nomouse.focus:has(#overlay[hidden]) { pointer-events: none; }
 #words { position: relative; font-family: var(--type-font); font-size: var(--type-size); line-height: var(--type-lh); color: var(--sub);
   white-space: pre-wrap; transition: transform var(--scroll-ms) var(--smooth);
   word-break: break-word; outline: none; max-width: 1100px; }
@@ -105,13 +116,13 @@ body.figonly header, body.figonly .layout { display: none; }
 body.figonly #figview { display: flex; flex-direction: column; height: 100%; padding: 16px 24px; }
 #figview .figtitle { font-size: 18px; text-align: center; }
 /* Second screen: the figures in a grid that makes them as large as possible (four figures: one in each corner). */
-#figview .figs { flex: 1; min-height: 0; display: flex; gap: 18px; }
-#figview .grid { flex: 1; min-width: 0; display: grid; gap: 14px; }
-#figview .grid:empty { display: none; }
-#figview figure { margin: 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
-#figview figure .im { flex: 1; min-height: 0; display: flex; align-items: flex-end; justify-content: center; } /* caption right under the figure */
-#figview img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; background: #fff; border-radius: 6px; cursor: zoom-in; }
-#figview figcaption { flex: none; }
+:is(#figview, .figsbelow #figbox) .figs { flex: 1; min-height: 0; display: flex; gap: 18px; }
+:is(#figview, .figsbelow #figbox) .grid { flex: 1; min-width: 0; display: grid; gap: 14px; }
+:is(#figview, .figsbelow #figbox) .grid:empty { display: none; }
+:is(#figview, .figsbelow #figbox) figure { margin: 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+:is(#figview, .figsbelow #figbox) figure .im { flex: 1; min-height: 0; display: flex; align-items: flex-end; justify-content: center; } /* caption right under the figure */
+:is(#figview, .figsbelow #figbox) img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; background: #fff; border-radius: 6px; cursor: zoom-in; }
+:is(#figview, .figsbelow #figbox) figcaption { flex: none; }
 /* Enlarge: click a figure; arrows switch, esc or a click beside it closes, a click on the figure zooms in further. */
 #lightbox { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; background: rgba(24,25,27,.97); }
 #lightbox[hidden] { display: none; }
@@ -134,9 +145,9 @@ body.figonly #figview { display: flex; flex-direction: column; height: 100%; pad
 .calc div.l { font-family: var(--math); font-size: 16.5px; line-height: 1.6; color: var(--fg); white-space: pre-wrap; overflow-wrap: anywhere; }
 .calc sup, .rcalc sup, .calc sub, .rcalc sub { font-size: .7em; line-height: 0; }
 .calc .rad, .rcalc .rad { border-top: 1px solid currentColor; padding: 0 1px; margin-left: 1px; }
-#figview .calc { flex: 0 1 460px; align-self: center; max-height: 100%; overflow-y: auto; margin: 0 auto; }
-#figview .grid:not(:empty) + .calc { flex: 0 0 min(30%, 460px); }
-#figview .calc div.l { font-size: 19px; }
+:is(#figview, .figsbelow #figbox) .calc { flex: 0 1 460px; align-self: center; max-height: 100%; overflow-y: auto; margin: 0 auto; }
+:is(#figview, .figsbelow #figbox) .grid:not(:empty) + .calc { flex: 0 0 min(30%, 460px); }
+:is(#figview, .figsbelow #figbox) .calc div.l { font-size: 19px; }
 main > .calc { display: none; max-width: 1100px; margin: 22px auto 0; background: var(--panel); opacity: .8; }
 main > .calc.on { display: block; }
 .layout.withfigs main > .calc.on { display: none; }
@@ -151,6 +162,28 @@ body.wide.focus aside { pointer-events: none; }
 body.wide .live, body.wide #clip, body.wide #words, body.wide .preview, body.wide .keys, body.wide .history { max-width: none; }
 /* Margin left and right: 10% of the middle column, so every line starts at the same place and not against the edge. */
 body.wide main { padding-left: 10%; padding-right: 10%; }
+/* Figures below the text: the box with the typing lines is just high enough for the three lines, and the figures get the rest
+   (at least 35% of the screen) in the same grid as on the second screen. */
+html.figsbelow { --type-low: max(24px, calc(65vh - 119px - var(--type-size) * var(--type-lh) * 3)); }
+.figsbelow .layout.withfigs { grid-template-columns: 280px minmax(0, 1fr);
+  grid-template-rows: calc(var(--type-top) + 58px + var(--type-size) * var(--type-lh) * 3) minmax(0, 1fr); }
+.figsbelow body.wide .layout.withfigs { grid-template-columns: minmax(0, 1fr); }
+.figsbelow aside { grid-row: 1 / span 2; }
+.figsbelow .layout.withfigs #figs { display: flex; flex-direction: column; overflow: hidden; border-left: 0; border-top: 1px solid var(--line);
+  padding: 12px 16px 8px; }
+.figsbelow #figs .figbar, .figsbelow #figs .figtitle { display: none; }
+.figsbelow #figbox { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.figsbelow #figbox .nofig { margin: auto; }
+/* Aligned to the top, so right under the text; --figh (the height of an image) comes from layoutFigs. */
+.figsbelow #figbox figure .im { flex: none; }
+.figsbelow #figbox figure img { max-height: var(--figh, 100%); }
+.figsbelow #figbox .grid:not(:empty) + .calc { align-self: flex-start; }
+.figsbelow .layout.withfigs main > .calc.on { display: none; }
+.figsbelow main:has(#clip:not(.free)) { padding-bottom: 0; }
+.figsbelow main:has(#clip.free) { padding-top: 24px; }
+.figsbelow main:has(#clip:not(.free)) :is(.keys, .history) { display: none; }
+/* Start screen, result and reading mode: there the text matters most. */
+.figsbelow .layout.withfigs:has(#clip.free), .figsbelow body.reading .layout.withfigs { grid-template-rows: minmax(0, 1fr) minmax(0, 38%); }
 /* Reading mode: the whole text, without typing. The figures follow the block you are reading. */
 #read { display: none; max-width: 760px; margin: 0 auto; padding-bottom: 60vh; }
 body.reading #read { display: block; }
@@ -175,9 +208,12 @@ body.reading .block.cur:not(.inview) { background: none; box-shadow: none; color
 .rblock p { margin: 0 0 6px; font: 19px/1.65 system-ui, "Segoe UI", sans-serif; color: var(--fg); }
 .block.inview { background: var(--line); color: var(--fg); box-shadow: inset 3px 0 var(--main); }
 @media (max-width: 1200px) { .layout.withfigs { grid-template-columns: 280px minmax(0, 1fr); } .withfigs #figs { display: none; }
-  .layout.withfigs main > .calc.on { display: block; }
+  html:not(.figsbelow) .layout.withfigs main > .calc.on { display: block; }
   body.wide .layout.withfigs { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 800px) { .layout { grid-template-columns: 1fr; } aside { display: none; } main, body.wide main { padding: 20px 16px; } .overlay { left: 0; } }
+@media (max-width: 800px) { .layout { grid-template-columns: 1fr; } aside { display: none; } main, body.wide main { padding: 20px 16px; } .overlay { left: 0; }
+  :root, html.figsbelow { --type-top: 20px; } .figsbelow .layout.withfigs { grid-template-columns: minmax(0, 1fr); }
+  body.review :is(#acc, #time, #pos) { display: none; } } /* room for the button of the next block */
+@media (max-width: 500px) { #figwin { display: none; } } /* a phone has no second screen */
 </style>
 </head>
 <body>
@@ -188,7 +224,8 @@ body.reading .block.cur:not(.inview) { background: none; box-shadow: none; color
   <h1 id="title"></h1>
   <span class="overall" id="overall"></span>
   <button class="hbtn" id="readbtn" title="Read the whole text without typing (alt+r)">📖 Read</button>
-  <button class="hbtn" id="figtoggle" hidden title="Show or hide the figure panel">🖼 Figures</button>
+  <button class="hbtn" id="figtoggle" hidden title="Show or hide the figures (alt+i)">🖼 Figures</button>
+  <button class="hbtn" id="figpos" hidden title="Put the figures below or beside the text (alt+b)"></button>
   <button class="hbtn" id="figwin" hidden title="Open the figures in a separate window, e.g. on a second screen">Second screen</button>
 </header>
 <div class="layout">
@@ -197,7 +234,7 @@ body.reading .block.cur:not(.inview) { background: none; box-shadow: none; color
       <button class="btn primary" id="continue">▶ Continue</button>
       <button class="btn" id="fromstart">From the start</button>
     </div>
-    <label class="opt"><input type="checkbox" id="oneblock"> Stop after each block</label>
+    <label class="opt"><input type="checkbox" id="oneblock"> Wait after each block (enter = next)</label>
     <div id="blocks"></div>
   </aside>
   <main id="main" tabindex="-1">
@@ -208,12 +245,14 @@ body.reading .block.cur:not(.inview) { background: none; box-shadow: none; color
       <div id="readtext"></div>
     </div>
     <div class="live"><span id="counter"></span><span id="wpm">–<small>wpm</small></span><span id="acc">–<small>acc</small></span><span id="time">0:00</span>
-      <span id="pos"></span><span id="pct"></span></div>
+      <span id="pos"></span><span id="pct"></span><span id="mouse"><small>mouse off</small></span><button id="next"></button></div>
     <div id="clip"><div id="words" tabindex="-1"></div></div>
     <div class="calc" id="calcbox"></div>
     <div class="preview" id="preview"></div>
     <div class="keys"><kbd>tab</kbd> restart block · <kbd>esc</kbd> pause · <kbd>enter</kbd> or <kbd>space</kbd> at the end of a line ·
-      <kbd>ctrl</kbd>+<kbd>backspace</kbd> delete word · <kbd>alt</kbd>+<kbd>r</kbd> read the whole text · a block is saved as soon as you finish it</div>
+      <kbd>ctrl</kbd>+<kbd>backspace</kbd> delete word · <kbd>ctrl</kbd>+<kbd>↑</kbd> <kbd>↓</kbd> move the text up or down ·
+      <kbd>alt</kbd>+<kbd>m</kbd> ignore mouse and trackpad while typing · <kbd>alt</kbd>+<kbd>i</kbd> show or hide the figures ·
+      <kbd>alt</kbd>+<kbd>b</kbd> figures below or beside · <kbd>alt</kbd>+<kbd>r</kbd> read the whole text · a block is saved as soon as you finish it</div>
     <div class="history" id="history"></div>
     <div class="overlay" id="overlay"><div id="overlaytext">Click here or press a key to start typing</div></div>
     <textarea id="input" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
@@ -233,6 +272,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 const fmtTime = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 const B = DATA.blocks, counts = DATA.counts;
 const session = Date.now().toString(36);
+const MAC = /^(Mac|iP)/.test(navigator.platform), ALT = MAC ? "option" : "alt"; // the name on the key
 const IDLE_CAP = 4000; // ms: a pause counts for at most this much time
 
 // ---------- figures ----------
@@ -242,6 +282,8 @@ const FIGONLY = new URLSearchParams(location.search).has("figs");
 const PANEL = FIGS.length > 0 || B.some(b => b.calc); // the panel shows figures, calculation lines or both
 const chan = "BroadcastChannel" in window ? new BroadcastChannel("evtype-" + DATA.id) : null;
 let figBlock = -1;
+let figPeek = false, applyFigs = () => {}; // figPeek: a finished block that waits for enter shows its figures, also when they are hidden
+const FIGBOX = FIGONLY ? "#figview" : "#figbox";
 function figsOf(i) {
   const f = (i >= 0 && B[i] && BF[B[i].h]) || [];
   return f.map(k => `<figure><div class="im"><img src="${FIGS[k].src}" alt=""></div><figcaption>${esc(FIGS[k].caption)}</figcaption></figure>`).join("");
@@ -273,30 +315,35 @@ function calcOf(i) {
 }
 function showFigs(i) {
   const title = i >= 0 && B[i] ? `<div class="figtitle">${i + 1}. ${esc(B[i].title)}</div>` : "";
-  const calc = calcOf(i), figs = figsOf(i) || (calc ? "" : `<div class="nofig">no figure for this block</div>`);
+  const figs = figsOf(i), rest = calcOf(i) || (figs ? "" : `<div class="nofig">no figure for this block</div>`);
   closeLightbox();
-  if (FIGONLY) { $("#figview").innerHTML = title + `<div class="figs"><div class="grid">${figsOf(i)}</div>${calc || (figsOf(i) ? "" : figs)}</div>`; document.title = "🖼 " + DATA.title; layoutFigs(); }
-  else $("#figbox").innerHTML = title + figs + calc;
+  $(FIGBOX).innerHTML = title + `<div class="figs"><div class="grid">${figs}</div>${rest}</div>`;
+  if (FIGONLY) document.title = "🖼 " + DATA.title;
+  layoutFigs();
 }
-// Grid for the second screen: the number of columns that makes the figures largest (using their average aspect ratio).
+// Grid for the second screen and for figures below the text: the number of columns that makes the figures largest (using their
+// average aspect ratio).
 function layoutFigs() {
-  const box = $("#figview .grid");
-  if (!box) return;
+  const box = $(FIGBOX + " .grid");
+  if (!box || !(FIGONLY || document.documentElement.classList.contains("figsbelow"))) return;
   const n = box.children.length, imgs = [...box.querySelectorAll("img")];
   const loaded = imgs.filter(im => im.naturalWidth);
   const ratio = loaded.length ? loaded.reduce((a, im) => a + im.naturalWidth / im.naturalHeight, 0) / loaded.length : 16 / 9;
   const W = box.clientWidth, H = box.clientHeight, gap = 14, cap = 26;
-  let best = 1, bestSize = 0;
+  let best = 1, bestSize = 0, rowH = H;
   for (let cols = 1; cols <= Math.max(n, 1); cols++) {
-    const rows = Math.ceil(n / cols), w = (W - gap * (cols - 1)) / cols, h = (H - gap * (rows - 1)) / rows - cap;
-    const size = Math.min(w, h * ratio); // width of one figure
-    if (size > bestSize + 1) { best = cols; bestSize = size; }
+    const rows = Math.ceil(n / cols), w = (W - gap * (cols - 1)) / cols, h = (H - gap * (rows - 1)) / rows;
+    const size = Math.min(w, (h - cap) * ratio); // width of one figure
+    if (size > bestSize + 1) { best = cols; bestSize = size; rowH = h; }
   }
   box.style.gridTemplateColumns = `repeat(${best}, minmax(0, 1fr))`;
   box.style.gridTemplateRows = `repeat(${Math.ceil(n / best) || 1}, minmax(0, 1fr))`;
+  // a long caption takes more than one line, which only shows at the final column width
+  const capH = Math.max(cap, ...[...box.querySelectorAll("figcaption")].map(c => c.offsetHeight + 8));
+  box.style.setProperty("--figh", Math.max(rowH - capH, 0) + "px");
   imgs.forEach(im => { if (!im.complete) im.addEventListener("load", layoutFigs, { once: true }); });
 }
-addEventListener("resize", () => { if (FIGONLY) layoutFigs(); });
+new ResizeObserver(layoutFigs).observe($(FIGBOX)); // the window, ctrl+arrows, reading mode, the sidebar: all of them change its size
 
 // Enlarging, in the panel and on the second screen.
 const lb = { srcs: [], caps: [], i: 0 };
@@ -344,21 +391,35 @@ if (FIGONLY) {
   if (chan) { chan.onmessage = e => { if (e.data && e.data.block != null) showFigs(e.data.block); }; chan.postMessage({ hello: 1 }); }
   showFigs(-1);
 } else if (PANEL) {
-  const on = () => store.get("evtype:figs") !== "0";
-  const apply = () => document.querySelector(".layout").classList.toggle("withfigs", on());
-  $("#figtoggle").hidden = $("#figwin").hidden = false;
-  $("#figtoggle").onclick = () => { store.set("evtype:figs", on() ? "0" : "1"); apply(); };
+  const narrow = matchMedia("(max-width: 1200px)"); // no room beside the text (see the css)
+  const peek = () => figPeek && !reading;
+  const on = () => peek() || store.get("evtype:figs") !== "0";
+  const below = () => store.get("evtype:figpos") === "below";
+  const apply = applyFigs = () => {
+    document.querySelector(".layout").classList.toggle("withfigs", on());
+    document.documentElement.classList.toggle("figsbelow", on() && (below() || (peek() && narrow.matches)));
+    $("#figpos").textContent = below() ? "Figures beside" : "Figures below";
+    layoutFigs();
+    placeCaret(true); // the lines may wrap at another place now
+  };
+  $("#figtoggle").hidden = $("#figpos").hidden = $("#figwin").hidden = false;
+  $("#figtoggle").onclick = () => { store.set("evtype:figs", on() ? "0" : "1"); figPeek = false; apply(); };
+  $("#figpos").onclick = () => { // hidden figures: this shows them too
+    store.set("evtype:figpos", on() && below() ? "side" : "below"); if (!on()) store.set("evtype:figs", "1"); apply(); };
+  narrow.addEventListener("change", apply);
   $("#figwin").onclick = () => window.open(location.pathname + "?figs=1", "evfigs-" + DATA.id, "popup,width=1100,height=800");
+  // keep the focus on the text: otherwise the pause screen slides over the figure before the click arrives
+  $("#figbox").onmousedown = e => { if (e.target.tagName === "IMG") e.preventDefault(); };
   $("#figbox").onclick = e => { if (e.target.tagName === "IMG") openLightbox($("#figbox"), e.target); };
   if (chan) chan.onmessage = e => { if (e.data && e.data.hello) chan.postMessage({ block: figBlock }); };
-  apply();
 }
 
 document.title = "⌨ " + DATA.title;
 $("#title").textContent = DATA.title;
 $("#back").href = `/watch/${DATA.id}`;
-$("#oneblock").checked = store.get("evtype:oneblock") === "1";
-$("#oneblock").onchange = e => store.set("evtype:oneblock", e.target.checked ? "1" : "0");
+// on by default; the older option "Stop after each block" still counts for someone who switched it off
+$("#oneblock").checked = (store.get("evtype:wait") || store.get("evtype:oneblock")) !== "0";
+$("#oneblock").onchange = e => store.set("evtype:wait", e.target.checked ? "1" : "0");
 
 // ---------- state ----------
 let bi = -1, lastBi = -1;     // current block, and the last loaded block (also after "block done")
@@ -366,6 +427,7 @@ let text = "", spans = [];    // text of the block and its characters
 let typed = [];               // per position: true (right) or false (wrong)
 let keys = 0, errors = 0;     // keystrokes and wrong keystrokes in this block
 let t0 = 0, last = 0, active = 0;
+let review = false, reviewAt = 0; // the block is finished and waits for enter
 const tot = { chars: 0, wrong: 0, keys: 0, errors: 0, secs: 0, blocks: 0 }; // this session, finished blocks only
 let resume = DATA.resume;
 
@@ -405,6 +467,7 @@ function renderList() {
 
 function load(i) {
   saveDraft(); // the block you are leaving
+  endReview();
   bi = lastBi = i; text = B[i].text; typed = []; keys = errors = 0; t0 = last = active = 0;
   const w = $("#words");
   w.classList.remove("typing");
@@ -477,6 +540,36 @@ function setWide(on) {
   return true;
 }
 addEventListener("resize", () => placeCaret(true));
+
+// Height of the typing lines, in percent of the screen height from the middle. One value for all texts, kept in this browser.
+let typeY = parseFloat(store.get("evtype:y")) || 0;
+function setTypeY(y) { typeY = y; document.documentElement.style.setProperty("--type-y", y); }
+function moveText(step) {
+  const top = () => parseFloat(getComputedStyle($("#main")).paddingTop), before = top(), old = typeY;
+  // start from where the text really is: a saved height can be outside the limits of this window
+  const shown = (before - (innerHeight / 2 - 95 - lineH() * 1.5)) / innerHeight * 100;
+  setTypeY(Math.round((shown + step) * 100) / 100);
+  if (top() === before) setTypeY(old); // already at the edge
+  else store.set("evtype:y", typeY);
+}
+setTypeY(typeY);
+
+// Ignore mouse and trackpad while typing, for a palm that touches the trackpad. During a pause and on the result they work.
+// These listeners come before the other mouse listeners and in the capture phase, so those see nothing.
+document.body.classList.toggle("nomouse", store.get("evtype:nomouse") === "1");
+function toggleNoMouse() {
+  const on = document.body.classList.toggle("nomouse");
+  store.set("evtype:nomouse", on ? "1" : "0");
+  toast(on ? `mouse and trackpad <b>ignored</b> while typing · esc pauses, ${ALT}+m turns it off` : "mouse and trackpad <b>on</b>");
+}
+function dropMouse(e) {
+  const c = document.body.classList;
+  if (!c.contains("nomouse") || !c.contains("focus") || !$("#overlay").hidden) return;
+  if (e.pointerType === "touch") return c.remove("focus"); // a touch screen may have no esc key: a tap always gets through
+  e.preventDefault(); e.stopImmediatePropagation(); // without mousedown the focus stays on the text
+}
+for (const t of ["mousemove", "pointermove", "mousedown", "pointerdown", "mouseup", "pointerup", "click", "dblclick", "auxclick", "contextmenu", "wheel"])
+  addEventListener(t, dropMouse, { capture: true, passive: false });
 addEventListener("mousemove", () => document.body.classList.remove("focus"));
 
 function typeChar(ch) {
@@ -496,7 +589,7 @@ function typeChar(ch) {
 }
 
 function backspace(word) {
-  if (!typed.length) return;
+  if (!typed.length || review) return;
   let n = 1;
   if (word) { // back to the start of the word (and the space before it)
     let p = typed.length - 1;
@@ -518,12 +611,12 @@ const WORDS_BEFORE = [0];
 for (const b of B) WORDS_BEFORE.push(WORDS_BEFORE[WORDS_BEFORE.length - 1] + (b.text.match(/\S+/g) || []).length);
 const WORDS_ALL = WORDS_BEFORE[B.length];
 function live() {
-  const done = bi >= 0 ? (text.slice(0, typed.length).match(/\S+(?=\s)/g) || []).length : 0;
+  const done = review ? wordsTotal : bi >= 0 ? (text.slice(0, typed.length).match(/\S+(?=\s)/g) || []).length : 0;
   $("#counter").textContent = bi >= 0 ? `${done}/${wordsTotal}` : "";
   $("#pos").innerHTML = bi >= 0 ? `${bi + 1}/${B.length}<small>block</small>` : "";
   $("#pct").innerHTML = bi >= 0 && WORDS_ALL ? `${Math.floor(100 * (WORDS_BEFORE[bi] + done) / WORDS_ALL)}%<small>of text</small>` : "";
   const secs = tot.secs + active / 1000;
-  const right = tot.chars - tot.wrong + typed.filter(Boolean).length;
+  const right = tot.chars - tot.wrong + (review ? 0 : typed.filter(Boolean).length); // tot already has a finished block
   const k = tot.keys + keys, e = tot.errors + errors;
   $("#wpm").innerHTML = secs > 1 ? `${Math.round(right / 5 / (secs / 60))}<small>wpm</small>` : `–<small>wpm</small>`;
   $("#acc").innerHTML = k ? `${Math.round(100 * (k - e) / k)}%<small>acc</small>` : `–<small>acc</small>`;
@@ -542,29 +635,53 @@ async function finishBlock() {
   resume = next ? next.h : null;
   overall();
   toast(`block ${bi + 1} · <b>${wpm}</b> wpm · <b>${acc}%</b>`);
+  const wait = $("#oneblock").checked;
+  if (wait) startReview(!next); // before saving, so there is no moment in which the keys do something else
   try {
     await fetch(`/api/type/${DATA.id}`, { method: "POST", headers: { "X-Explainer-Video": "1" },
       body: JSON.stringify({ block: b.h, next: next ? next.h : null, session, secs, chars: text.length, keys, errors, wrong }) });
   } catch (e) { toast("⚠ not saved: is the library still running?"); }
-  if (!next) return showResult(true);
-  if ($("#oneblock").checked) return showResult(false);
+  if (wait) return;
+  if (!next) return showResult();
   load(bi + 1);
 }
 
-function showResult(end) {
+// After a block: its text and figures stay in view until you press enter.
+function startReview(end) {
+  review = true; reviewAt = performance.now();
+  keys = errors = t0 = last = active = 0; // already in tot; the waiting does not count
+  document.body.classList.add("review");
+  $("#next").textContent = end ? "enter → result" : "enter → next block";
+  figPeek = !!(figsOf(bi) || calcOf(bi));
+  applyFigs();
+  renderList();
+  live();
+}
+function endReview() {
+  if (!review) return;
+  review = figPeek = false;
+  document.body.classList.remove("review");
+  applyFigs();
+}
+function nextBlock() {
+  if (bi + 1 < B.length) return load(bi + 1);
+  endReview(); showResult();
+}
+
+function showResult() {
   bi = -1;
   const acc = tot.keys ? Math.round(100 * (tot.keys - tot.errors) / tot.keys) : 0;
   const wpm = tot.secs ? Math.round((tot.chars - tot.wrong) / 5 / (tot.secs / 60)) : 0;
-  $("#words").innerHTML = `<div class="result"><div>${end ? "End of the text" : "Block done"} · ${tot.blocks} block${tot.blocks === 1 ? "" : "s"} this session</div>
+  $("#words").innerHTML = `<div class="result"><div>End of the text · ${tot.blocks} block${tot.blocks === 1 ? "" : "s"} this session</div>
     <div class="big"><div><b>${wpm}</b>wpm</div><div><b>${acc}%</b>acc</div><div><b>${fmtTime(tot.secs)}</b>time</div></div>
-    <button class="btn primary" id="res-next">${resume ? "▶ Next block" : "Start over"}</button>
-    <button class="btn" id="res-read" title="alt+r">📖 Read the text</button></div>`;
+    <button class="btn primary" id="res-next">Start over</button>
+    <button class="btn" id="res-read" title="${ALT}+r">📖 Read the text</button></div>`;
   $("#res-read").onclick = () => openRead();
   $("#preview").textContent = "";
   $("#calcbox").classList.remove("on");
   $("#clip").classList.add("free"); $("#words").style.transform = ""; document.body.classList.remove("focus"); setWide(false);
   $("#counter").textContent = $("#pos").textContent = $("#pct").textContent = "";
-  $("#res-next").onclick = () => start(resume ? B.findIndex(x => x.h === resume) : 0);
+  $("#res-next").onclick = () => start(0);
   $("#overlay").hidden = true;
   renderList();
 }
@@ -579,7 +696,9 @@ const input = $("#input");
 function focusInput() { input.focus({ preventScroll: true }); }
 function start(i) { if (i >= 0 && i < B.length) load(i); }
 input.addEventListener("focus", () => { if (bi >= 0) $("#overlay").hidden = true; });
-input.addEventListener("blur", () => { if (bi >= 0) { $("#overlaytext").textContent = "Paused · click here or press a key to continue"; $("#overlay").hidden = false;
+input.addEventListener("blur", () => {
+  if (review) return document.body.classList.remove("focus"); // no pause screen over the figures, and the mouse works again
+  if (bi >= 0) { $("#overlaytext").textContent = "Paused · click here or press a key to continue"; $("#overlay").hidden = false;
   if (setWide(false)) placeCaret(true); } });
 input.addEventListener("input", e => {
   if (e.isComposing) return;
@@ -587,29 +706,55 @@ input.addEventListener("input", e => {
   input.value = "";
 });
 input.addEventListener("keydown", e => {
+  if (review && e.key !== "Tab") return; // enter and esc: see the listener on document
   if (e.key === "Backspace") { e.preventDefault(); backspace(e.ctrlKey || e.altKey); }
   else if (e.key === "Enter") { e.preventDefault(); typeChar("\n"); }
   else if (e.key === "Tab") { e.preventDefault(); if (bi >= 0) { typed = []; load(bi); } } // restart: drop the draft
   else if (e.key === "Escape") { e.preventDefault(); input.blur(); }
 });
+// The letter of an alt shortcut, whatever the keyboard layout. On macOS option+letter gives another character (option+b is ∫), and
+// other alphabets have no Latin letters: then the place of the key counts. Option+m is µ, also where the m is in another place.
+// ctrl+alt is AltGr, which types characters, so that is left alone.
+function altLetter(e) {
+  if (!e.altKey || e.ctrlKey || e.metaKey) return "";
+  if (/^[a-z]$/i.test(e.key)) return e.key.toLowerCase();
+  return e.key === "µ" ? "m" : /^Key[A-Z]$/.test(e.code) ? e.code[3].toLowerCase() : "";
+}
 document.addEventListener("keydown", e => {
   if (FIGONLY) return;
-  // alt+r: reading mode on/off, also in the middle of a block (ctrl+alt is AltGr, so leave that alone)
-  if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === "KeyR") { e.preventDefault(); reading ? closeRead() : openRead(); return; }
+  const shortcut = { r: () => reading ? closeRead() : openRead(), m: toggleNoMouse, i: () => PANEL && $("#figtoggle").click(),
+                     b: () => PANEL && $("#figpos").click() }[altLetter(e)];
+  if (shortcut) { e.preventDefault(); if (!e.repeat) shortcut(); return; }
   if (reading) return readKey(e);
+  // macOS keeps ctrl+arrows for itself, so alt (option) works too
+  if (e.ctrlKey !== e.altKey && !e.shiftKey && !e.metaKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+    e.preventDefault(); moveText(e.key === "ArrowUp" ? -4 : 4); return; }
+  if (review && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    if (e.key === "Enter" && !e.target.closest("a, button:not(#next)")) {
+      e.preventDefault();
+      // not in the first half second: after the last letter many people press enter out of habit
+      if (!e.repeat && performance.now() - reviewAt > 500) nextBlock();
+    } else if (e.key === "Escape") { // the sidebar and header come back, beside the figures instead of over them
+      e.preventDefault(); document.body.classList.remove("focus"); if (setWide(false)) placeCaret(true);
+    }
+    return;
+  }
   if (document.activeElement === input || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key.length === 1 || e.key === "Enter") {
     if (bi < 0) { e.preventDefault(); start(resumeIndex()); } // the key that starts it is not part of the text
     else focusInput();
   }
 });
+// while a block waits, a click on a button must not take the focus: enter would press that button again
+for (const el of ["header", "#next"]) $(el).addEventListener("mousedown", e => { if (review) e.preventDefault(); });
+$("#next").onclick = nextBlock;
 $("#overlay").onclick = () => { if (bi < 0) start(resumeIndex()); else focusInput(); };
 $("#words").onclick = () => { if (bi >= 0) focusInput(); };
 $("#blocks").onclick = e => { const b = e.target.closest(".block"); if (!b) return; if (reading) { jumpTo(+b.dataset.i); main.focus({ preventScroll: true }); } else resumeOrStart(+b.dataset.i); };
 // Continue goes on in the current block instead of loading it again (which would drop what you typed); tab restarts it.
-$("#continue").onclick = () => reading ? closeRead() : bi >= 0 ? resumeOrStart(bi) : start(resumeIndex());
+$("#continue").onclick = () => reading ? closeRead() : review ? nextBlock() : bi >= 0 ? resumeOrStart(bi) : start(resumeIndex());
 function resumeOrStart(i) {
-  if (i !== bi) return start(i);
+  if (i !== bi || review) return start(i);
   if (t0) last = performance.now(); // the pause does not count
   focusInput();
 }
@@ -624,7 +769,7 @@ function buildRead() {
   $("#readtext").innerHTML = B.map((b, i) => {
     const [head, ...rest] = (b.full || b.text).split("\n"), c = counts[b.h] || 0;
     return `<section class="rblock" data-i="${i}"><h2><span class="n">${i + 1}</span><span>${esc(head)}</span>` +
-      (c ? `<span class="c">${c}×</span>` : "") + (i === bi && typed.length ? `<span class="here">typing here</span>` : "") +
+      (c ? `<span class="c">${c}×</span>` : "") + (i === bi && typed.length && !review ? `<span class="here">typing here</span>` : "") +
       `<button class="hbtn rtype" data-i="${i}" title="Type this block (t)">⌨ type</button></h2>` +
       rest.map(l => l[0] === "|" ? `<p class="rcalc">${mathHtml(l.slice(1).trim())}</p>` : `<p>${esc(l)}</p>`).join("") + `</section>`;
   }).join("");
@@ -636,6 +781,7 @@ function openRead(at) {
   reading = true; readAt = -1;
   document.body.classList.remove("focus");
   document.body.classList.add("reading");
+  applyFigs();
   setWide(false);
   $("#readbtn").textContent = "⌨ Type";
   buildRead();
@@ -647,10 +793,11 @@ function closeRead(typeAt) {
   if (!reading) return;
   reading = false;
   document.body.classList.remove("reading");
+  applyFigs();
   document.querySelectorAll("#blocks .inview").forEach(el => el.classList.remove("inview"));
   $("#readbtn").textContent = "📖 Read";
   main.scrollTop = 0;
-  if (typeAt != null && typeAt !== bi) return start(typeAt);
+  if (typeAt != null && (typeAt !== bi || review)) return start(typeAt);
   if (bi < 0) return setFigBlock(lastBi >= 0 ? lastBi : resumeIndex());
   setFigBlock(bi);
   if (t0) last = performance.now(); // reading time does not count as typing time
@@ -701,6 +848,11 @@ function renderHistory() {
       <td>${fmtTime(s.secs)}</td></tr>`).join("") + `</table>`;
 }
 
+applyFigs();
+if (MAC) {
+  document.querySelectorAll(".keys kbd").forEach(k => { if (/^(ctrl|alt)$/.test(k.textContent)) k.textContent = ALT; });
+  document.querySelectorAll("[title*='alt+']").forEach(el => { el.title = el.title.replace("alt+", ALT + "+"); });
+}
 overall();
 renderList();
 renderHistory();

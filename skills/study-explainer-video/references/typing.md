@@ -39,7 +39,7 @@ the lookup walks to the end of the run, so it grows with the square
 - Keep a block at 20–60 words: it is saved when it is finished, so the user can stop after any block.
 - Use characters that are on every keyboard: no arrows, Greek letters or typographic quotes. Write "alpha", "->" and "^2".
 - A line that starts with `| ` is **not typed**. It is for calculations and numbers. It appears below the figure, and in its place in the reading
-  mode (*📖 Read*, or alt+r).
+  mode (*📖 Read*, or `alt`+`r`).
 
 ## Figures per block
 
@@ -51,6 +51,22 @@ the lookup walks to the end of the run, so it grows with the square
 
 Paths are relative to the `typing` folder and must stay inside the folder above it. Make the images with `crop.py`. *Second screen* shows the
 figures in a window of their own that follows the typing.
+
+## On the typing page
+
+After each block the page waits with the figures of that block in view, until the user presses `enter`. *Wait after each block* in the sidebar
+switches this off. The page remembers this and the choices below in the browser, for all texts.
+
+| Keys | |
+|---|---|
+| `alt`+`i`, or *Figures* | Shows or hides the figures. Hidden figures still appear while a finished block waits |
+| `alt`+`b`, or *Figures below* | Puts the figures below the text, or beside it again. A window of 1200 pixels or less has no room beside the text: put them below there |
+| `ctrl`+`↑` / `↓` | Moves the typing lines up or down |
+| `alt`+`m` | Ignores the mouse and trackpad while typing. After `esc` they work again. A tap on a touch screen still gets through |
+| `alt`+`r` | Reading mode |
+| `tab`, `esc` | Restarts the block, pauses |
+
+On macOS these are `option`+letter and `option`+`↑` / `↓`.
 
 ## Changing a text that was already typed
 
